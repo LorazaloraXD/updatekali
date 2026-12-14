@@ -1,0 +1,368 @@
+/* ===== MODERN GOLD ELEGANT THEME ===== */
+:root {
+  --gold: #f5b301;
+  --gold2: #ffc93c;
+  --gold-soft: rgba(245, 179, 1, 0.12);
+  --gold-line: rgba(245, 179, 1, 0.25);
+  --ink-bg: #0a0908;
+  --panel: #131211;
+  --panel-2: #1a1816;
+  --panel-3: #242019;
+  --txt: #f5f1e8;
+  --txt-dim: #b3aa98;
+  --txt-mut: #7a7264;
+  --edge: rgba(245, 179, 1, 0.14);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 18px;
+  --head: 'Sora', 'Chakra Petch', Inter, sans-serif;
+}
+
+/* Background Utama */
+body {
+  background: 
+    radial-gradient(50rem 30rem at 0% -10%, rgba(245, 179, 1, 0.08), transparent 60%),
+    radial-gradient(40rem 26rem at 100% 105%, rgba(255, 201, 60, 0.05), transparent 60%),
+    linear-gradient(180deg, #0a0908, #0d0b09 40%, #0a0908) !important;
+  color: var(--txt);
+}
+
+/* Topbar */
+.topbar {
+  background: rgba(10, 9, 8, 0.82) !important;
+  backdrop-filter: blur(20px) saturate(140%);
+  border-bottom: 1px solid var(--edge) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+.topbar:after {
+  background: linear-gradient(90deg, var(--gold), var(--gold2), transparent) !important;
+  width: 200px !important;
+  height: 2px !important;
+}
+.tb-logo {
+  border: 1px solid var(--gold-line) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 0 0 3px rgba(245, 179, 1, 0.06), 0 4px 14px rgba(245, 179, 1, 0.15) !important;
+}
+.tb-brand {
+  color: var(--txt) !important;
+}
+.tb-brand span {
+  color: var(--gold) !important;
+}
+.tb-pill {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: 999px !important;
+}
+.tb-pill i {
+  color: var(--gold) !important;
+}
+.pro-badge {
+  background: linear-gradient(135deg, var(--gold), var(--gold2)) !important;
+  color: #1a1400 !important;
+  border: 0 !important;
+  box-shadow: 0 4px 16px rgba(245, 179, 1, 0.35) !important;
+}
+.pro-badge i, .pro-badge span {
+  color: #1a1400 !important;
+}
+.tb-avatar {
+  background: linear-gradient(135deg, var(--gold), var(--gold2)) !important;
+  color: #1a1400 !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 14px rgba(245, 179, 1, 0.3) !important;
+}
+
+/* Navigasi */
+.nav {
+  background: rgba(10, 9, 8, 0.92) !important;
+  border: 1px solid var(--edge) !important;
+  border-top: 2px solid var(--gold) !important;
+  border-radius: var(--radius) !important;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4) !important;
+}
+@media (min-width: 900px) {
+  .nav {
+    border: 0 !important;
+    border-bottom: 1px solid var(--edge) !important;
+    border-radius: 0 !important;
+    background: rgba(10, 9, 8, 0.88) !important;
+  }
+  .nav-btn.active {
+    background: linear-gradient(180deg, transparent, rgba(245, 179, 1, 0.12)) !important;
+  }
+  .nav-btn.active:before {
+    background: linear-gradient(90deg, transparent, var(--gold), transparent) !important;
+  }
+}
+.nav-btn {
+  color: var(--txt-mut) !important;
+}
+.nav-btn.active {
+  color: var(--gold) !important;
+}
+
+/* Card & Panel */
+.card, .buy-banner, .clan-map-wrap, .glory-chart-card, .guild-card, .clan-hero, .modal, .notice-modal, .launch-modal-box {
+  background: linear-gradient(180deg, var(--panel), var(--panel-2)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35) !important;
+  clip-path: none !important;
+}
+.card-ic {
+  background: var(--gold-soft) !important;
+  border: 1px solid var(--gold-line) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--gold) !important;
+  box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.04) !important;
+}
+
+/* Tombol Utama */
+.launch-btn, .notice-btn, .squad-download-btn, .jxe-pop-btn.ok, .lg-btn, .btn-gold, .btn-violet {
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%) !important;
+  color: #1a1400 !important;
+  border: 0 !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 6px 24px rgba(245, 179, 1, 0.32) !important;
+  clip-path: none !important;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+.launch-btn:hover:not(:disabled), .notice-btn:hover, .btn-gold:hover:not(:disabled) {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 10px 32px rgba(245, 179, 1, 0.45) !important;
+}
+.launch-btn.insufficient {
+  background: var(--panel-3) !important;
+  color: var(--txt-mut) !important;
+  box-shadow: none !important;
+}
+
+/* Tombol Sekunder */
+.btn, .ref, .ch-sync-btn, .sq-mini-btn, .gc-pill-btn, .dtl-btn, .dtl-bar-btn, .sq-chip {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--txt-dim) !important;
+}
+.btn:hover:not(:disabled), .ref:hover, .gc-pill-btn:hover:not(:disabled) {
+  background: var(--panel-3) !important;
+  border-color: var(--gold-line) !important;
+  color: var(--txt) !important;
+  transform: translateY(-1px) !important;
+}
+.gc-pill-btn.accent {
+  background: var(--gold-soft) !important;
+  border-color: var(--gold-line) !important;
+  color: var(--gold2) !important;
+}
+.sq-chip.active {
+  background: linear-gradient(135deg, var(--gold), var(--gold2)) !important;
+  border-color: var(--gold) !important;
+  color: #1a1400 !important;
+  box-shadow: 0 4px 14px rgba(245, 179, 1, 0.3) !important;
+}
+
+/* Input Form */
+.field input, .field select, .sq-search {
+  background: #080706 !important;
+  border: 1px solid var(--edge) !important;
+  border-bottom: 2px solid var(--edge) !important;
+  border-radius: var(--radius-sm) !important;
+  color: var(--txt) !important;
+}
+.field input:focus, .field select:focus, .sq-search:focus {
+  border-color: var(--gold-line) !important;
+  border-bottom-color: var(--gold) !important;
+  box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.08) !important;
+  outline: 0 !important;
+}
+.field label {
+  color: var(--txt-mut) !important;
+}
+.field label i {
+  color: var(--gold) !important;
+}
+
+/* Hero Clan */
+.clan-hero {
+  background: linear-gradient(135deg, rgba(245, 179, 1, 0.08), transparent 55%), linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border-left: 3px solid var(--gold) !important;
+}
+.clan-hero:after {
+  background: radial-gradient(circle, rgba(245, 179, 1, 0.15), transparent 70%) !important;
+}
+.ch-pill {
+  background: var(--gold-soft) !important;
+  border: 1px solid var(--gold-line) !important;
+  color: var(--gold2) !important;
+  border-radius: 999px !important;
+}
+.ch-avatar {
+  border: 2px solid var(--gold) !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 0 0 4px rgba(245, 179, 1, 0.08) !important;
+}
+.ch-big-glory .val {
+  background: linear-gradient(135deg, var(--gold2) 0%, var(--gold) 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: var(--gold) !important;
+}
+.ch-rstat .v.gold {
+  color: var(--gold2) !important;
+}
+
+/* Kotak KPI & Bot */
+.gc-strip, .gcc-kpi, .dtl-kpi, .gc-bot-tile, .dtl-bot, .squad-bot {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: var(--radius-sm) !important;
+}
+.gc-kpi-cell .v.gold, .gcc-kpi .v.gold {
+  color: var(--gold2) !important;
+}
+.gc-thin-bar {
+  background: var(--panel-3) !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  height: 5px !important;
+}
+.gc-thin-bar i {
+  background: linear-gradient(90deg, var(--gold), var(--gold2)) !important;
+  border-radius: 999px !important;
+  box-shadow: 0 0 12px rgba(245, 179, 1, 0.4) !important;
+}
+.gcc-bar-fill, .lm-bar i {
+  background: linear-gradient(90deg, var(--gold), var(--gold2)) !important;
+}
+
+/* Modal & Popup */
+.modal-bg, .notice-modal-bg, .jxe-pop-bg {
+  background: rgba(6, 5, 4, 0.85) !important;
+  backdrop-filter: blur(12px) !important;
+}
+.modal, .notice-modal, .jxe-pop-card, .launch-modal-box {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border-top: 3px solid var(--gold) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7) !important;
+}
+.modal-head h3 i {
+  color: var(--gold) !important;
+}
+
+/* Toast (Notifikasi) */
+.toast {
+  background: linear-gradient(180deg, var(--panel-3), var(--panel-2)) !important;
+  border: 1px solid var(--gold-line) !important;
+  border-left: 3px solid var(--gold) !important;
+  border-radius: var(--radius-sm) !important;
+}
+.toast.success {
+  border-left-color: #4fe3a0 !important;
+}
+.toast.error {
+  border-left-color: #ff5d73 !important;
+}
+.toast.info {
+  border-left-color: var(--gold2) !important;
+}
+
+/* Banner Beli Kredit */
+.buy-banner {
+  background: linear-gradient(100deg, rgba(245, 179, 1, 0.1), transparent 65%), var(--panel) !important;
+  border-radius: var(--radius) !important;
+  border-left: 3px solid var(--gold) !important;
+}
+.buy-banner:hover {
+  transform: translateY(-2px) !important;
+  border-color: var(--gold-line) !important;
+  box-shadow: 0 12px 32px rgba(245, 179, 1, 0.15) !important;
+}
+.bb-ic {
+  background: linear-gradient(135deg, var(--gold), var(--gold2)) !important;
+  color: #1a1400 !important;
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Step Peluncuran */
+.launch-step.current span {
+  background: linear-gradient(135deg, var(--gold), var(--gold2)) !important;
+  border-color: var(--gold) !important;
+  color: #1a1400 !important;
+}
+
+/* Peta Clan & Grafik */
+.clan-map-wrap {
+  border-left: 3px solid var(--gold) !important;
+}
+.map-clan-box, .map-grp-node {
+  background: #080706 !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: var(--radius-sm) !important;
+}
+.map-clan-box .id {
+  color: var(--gold2) !important;
+}
+.glory-chart-card {
+  border-left: 3px solid var(--gold) !important;
+}
+.gcc-title i {
+  color: var(--gold) !important;
+}
+.gcc-svg-box {
+  background: #080706 !important;
+  border-radius: var(--radius-sm) !important;
+  border: 1px solid var(--edge) !important;
+}
+
+/* Empty State (Data Kosong) */
+.empty-groups .box {
+  background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border: 1px solid var(--edge) !important;
+  border-radius: var(--radius) !important;
+  color: var(--gold) !important;
+}
+
+/* Hero Dashboard (Welcome) */
+.home-hero {
+  border-left: 4px solid var(--gold) !important;
+  background: linear-gradient(100deg, rgba(245, 179, 1, 0.12), transparent 60%), linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+  border-radius: var(--radius) !important;
+}
+.hh-k {
+  color: var(--gold) !important;
+}
+.hh-t b {
+  color: var(--gold2) !important;
+}
+.hh-s span {
+  background: linear-gradient(135deg, var(--gold2), var(--gold)) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Scrollbar & Selection */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--panel-3);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-line);
+}
+::selection {
+  background: rgba(245, 179, 1, 0.3);
+  color: var(--txt);
+}
