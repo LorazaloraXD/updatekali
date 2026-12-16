@@ -1,0 +1,1362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TCR ESPORT — The Crimson Reaper</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070707;
+    --bg-soft: #0d0d0d;
+    --panel: #121212;
+    --panel-2: #171717;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --crimson: #e10600;
+    --crimson-2: #ff2a2a;
+    --crimson-dark: #7a0300;
+    --gold: #f5b301;
+    --gold-2: #ffd24a;
+    --pink: #ff4d94;
+    --text: #f5f5f5;
+    --muted: #9b9b9b;
+    --muted-2: #6f6f6f;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.65; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  button { font-family: inherit; }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(900px 500px at 50% -10%, rgba(225,6,0,0.18), transparent 60%),
+      radial-gradient(700px 400px at 100% 30%, rgba(245,179,1,0.06), transparent 60%),
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: auto, auto, 60px 60px, 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+  .wrap { max-width: 1240px; margin: auto; padding: 0 1.5rem; }
+
+  /* ===== SHATTER PRELOADER ===== */
+  #shatterPreloader {
+    position: fixed; inset: 0; z-index: 9999; background: #070707;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #shatterPreloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+  .shatter-stage { position: relative; width: 190px; height: 190px; }
+  .logo-piece {
+    position: absolute; inset: 0; background-image: url('logo.png');
+    background-size: 190px 190px; background-repeat: no-repeat;
+    border-radius: 50%; opacity: 0;
+    animation: pieceFly 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .p1 { clip-path: polygon(0 0, 50% 0, 50% 50%, 0 50%); animation-delay: 0.05s; --tx: -160px; --ty: -120px; --rot: -45deg; }
+  .p2 { clip-path: polygon(50% 0, 100% 0, 100% 50%, 50% 50%); animation-delay: 0.10s; --tx: 160px;  --ty: -120px; --rot: 45deg; }
+  .p3 { clip-path: polygon(0 50%, 50% 50%, 50% 100%, 0 100%); animation-delay: 0.15s; --tx: -160px; --ty: 120px;  --rot: 45deg; }
+  .p4 { clip-path: polygon(50% 50%, 100% 50%, 100% 100%, 50% 100%); animation-delay: 0.20s; --tx: 160px;  --ty: 120px;  --rot: -45deg; }
+  .p5 { clip-path: polygon(25% 0, 75% 0, 50% 50%); animation-delay: 0.25s; --tx: 0px;     --ty: -180px; --rot: 20deg; }
+  .p6 { clip-path: polygon(0 25%, 50% 50%, 0 75%); animation-delay: 0.30s; --tx: -200px; --ty: 0px;    --rot: -30deg; }
+  .p7 { clip-path: polygon(100% 25%, 100% 75%, 50% 50%); animation-delay: 0.35s; --tx: 200px;  --ty: 0px;    --rot: 30deg; }
+  .p8 { clip-path: polygon(25% 100%, 75% 100%, 50% 50%); animation-delay: 0.40s; --tx: 0px;     --ty: 180px;  --rot: -20deg; }
+
+  @keyframes pieceFly {
+    0% { opacity: 0; transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); filter: blur(2px); }
+    35% { opacity: 1; transform: translate(calc(var(--tx) * 0.7), calc(var(--ty) * 0.7)) rotate(calc(var(--rot) * 0.7)) scale(0.9); filter: blur(0); }
+    75%, 100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  }
+  .logo-flash {
+    position: absolute; inset: -30px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,179,1,0.9), transparent 70%);
+    opacity: 0; animation: flashPulse 2.6s ease forwards;
+  }
+  @keyframes flashPulse {
+    0%, 70% { opacity: 0; transform: scale(0.5); }
+    80% { opacity: 1; transform: scale(1.3); }
+    100% { opacity: 0; transform: scale(1.8); }
+  }
+
+  /* ===== NAVBAR ===== */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+    transition: background .3s, border-color .3s, backdrop-filter .3s;
+    border-bottom: 1px solid transparent;
+  }
+  header.scrolled { background: rgba(7,7,7,0.88); backdrop-filter: blur(14px); border-bottom-color: var(--line); }
+  nav {
+    max-width: 1240px; margin: auto;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.5rem;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 2px solid var(--gold); box-shadow: 0 0 18px rgba(245,179,1,0.35);
+    object-fit: cover; background: #000;
+  }
+  .brand-text {
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 1.35rem;
+    letter-spacing: 1px; text-transform: uppercase; line-height: 1;
+  }
+  .brand-text small {
+    display: block; font-family: 'Inter', sans-serif; font-size: .58rem; letter-spacing: 2.5px;
+    color: var(--muted); font-weight: 600; margin-top: 2px;
+  }
+  .nav-links { display: flex; align-items: center; gap: 1.8rem; list-style: none; }
+  .nav-links a {
+    font-size: .8rem; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
+    color: #ddd; transition: color .2s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; left: 0; bottom: -7px;
+    width: 0; height: 2px; background: var(--crimson-2); transition: width .25s;
+  }
+  .nav-links a:hover { color: #fff; }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: .6rem 1.25rem; background: var(--crimson); border-radius: 8px;
+    color: #fff !important; font-weight: 800;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .nav-cta::after { display: none; }
+  .nav-cta:hover { background: var(--crimson-2); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(225,6,0,0.4); }
+  .menu-toggle {
+    display: none; background: transparent; border: 1px solid var(--line-strong);
+    color: #fff; border-radius: 8px; padding: 6px 12px; font-size: 1.3rem; cursor: pointer;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 8rem 1.5rem 5rem; overflow: hidden; z-index: 1;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(7,7,7,0.55) 0%, rgba(7,7,7,0.92) 78%, var(--bg) 100%),
+      radial-gradient(circle at 50% 25%, rgba(225,6,0,0.28), transparent 55%);
+    z-index: -1;
+  }
+  .hero-inner { max-width: 920px; }
+  .hero-logo {
+    width: clamp(130px, 20vw, 190px); height: clamp(130px, 20vw, 190px);
+    border-radius: 50%; border: 3px solid var(--gold); object-fit: cover; background: #000;
+    margin: 0 auto 1.8rem;
+    box-shadow: 0 0 40px rgba(225,6,0,0.55), 0 0 80px rgba(245,179,1,0.22);
+    animation: floatY 5s ease-in-out infinite;
+  }
+  @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 10px; padding: .35rem .9rem;
+    border: 1px solid rgba(245,179,1,0.4); border-radius: 50px;
+    font-size: .68rem; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 700;
+    color: var(--gold-2); background: rgba(245,179,1,0.06); margin-bottom: 1.4rem;
+  }
+  .hero-kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--crimson-2); box-shadow: 0 0 10px var(--crimson-2); }
+  .hero h1 {
+    font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2.8rem, 8vw, 6rem);
+    font-weight: 900; letter-spacing: 2px; line-height: .95; text-transform: uppercase;
+    color: #fff; text-shadow: 0 4px 0 var(--crimson-dark), 0 0 40px rgba(225,6,0,0.55);
+  }
+  .hero h1 span {
+    display: block; font-size: clamp(1.2rem, 3.2vw, 2.2rem);
+    color: var(--gold); letter-spacing: 8px; margin-top: 10px;
+    text-shadow: 0 0 18px rgba(245,179,1,0.55);
+  }
+  .hero p { color: #c8c8c8; max-width: 620px; margin: 1.5rem auto 2.2rem; font-size: 1.05rem; }
+  .hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: .95rem 2rem;
+    background: var(--crimson); color: #fff; font-weight: 800; border-radius: 10px;
+    letter-spacing: 1.5px; text-transform: uppercase; font-size: .82rem;
+    border: 1px solid transparent; cursor: pointer;
+    transition: transform .2s, box-shadow .2s, background .2s;
+  }
+  .btn:hover { background: var(--crimson-2); transform: translateY(-3px); box-shadow: 0 12px 30px rgba(225,6,0,0.45); }
+  .btn-ghost { background: transparent; border: 1px solid var(--line-strong); color: #fff; }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); border-color: var(--gold); color: var(--gold-2); box-shadow: none; }
+  .hero-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 2.5rem; margin-top: 3.5rem; }
+  .hero-stat h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; color: var(--gold-2); line-height: 1; font-weight: 800; }
+  .hero-stat p { font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+  /* ===== SECTION ===== */
+  section { position: relative; z-index: 1; padding: 6rem 0; }
+  .section-head { text-align: center; margin-bottom: 3.5rem; }
+  .section-kicker { display: inline-block; font-size: .7rem; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; color: var(--crimson-2); margin-bottom: .8rem; }
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif; font-size: clamp(2rem, 4.5vw, 3.2rem);
+    font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.05; color: #fff;
+  }
+  .section-title em { font-style: normal; color: var(--gold-2); }
+  .section-sub { max-width: 620px; margin: 1rem auto 0; color: var(--muted); font-size: .98rem; }
+  .section-divider {
+    width: 70px; height: 4px; border-radius: 4px;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    margin: 1.2rem auto 0; box-shadow: 0 0 14px rgba(225,6,0,0.5);
+  }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== GENDER TABS ===== */
+  .gender-tabs { display: flex; justify-content: center; gap: 1rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+  .gender-btn {
+    padding: 1.1rem 2.4rem; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; color: #fff; font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: 1.35rem; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; min-width: 210px; text-align: center;
+    transition: transform .25s, border-color .25s, box-shadow .25s, background .25s;
+  }
+  .gender-btn small { display: block; font-family: 'Inter', sans-serif; font-size: .6rem; letter-spacing: 2px; color: var(--muted); font-weight: 600; margin-top: 3px; }
+  .gender-btn:hover { transform: translateY(-4px); border-color: var(--gold); }
+  .gender-btn.active {
+    background: linear-gradient(180deg, var(--crimson-dark), var(--crimson));
+    border-color: var(--crimson-2); box-shadow: 0 0 0 1px var(--crimson-2), 0 14px 38px rgba(225,6,0,0.4);
+  }
+  .gender-btn.active small { color: var(--gold-2); }
+  .gender-btn[data-gender="ladies"].active {
+    background: linear-gradient(180deg, #861344, var(--pink));
+    border-color: var(--pink); box-shadow: 0 0 0 1px var(--pink), 0 14px 38px rgba(255,77,148,0.35);
+  }
+  .gender-btn[data-gender="ladies"]:hover { border-color: var(--pink); }
+
+  .gender-panel { display: none; }
+  .gender-panel.active { display: block; animation: fadeUp .45s ease; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== TABS ===== */
+  .tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.2rem; }
+  .tab-btn {
+    padding: .65rem 1.2rem; background: var(--panel); border: 1px solid var(--line);
+    color: #ddd; font-weight: 700; border-radius: 10px; font-size: .76rem;
+    letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: .22s;
+  }
+  .tab-btn:hover { border-color: var(--crimson-2); color: #fff; }
+  .tab-btn.active { background: var(--crimson); border-color: var(--crimson-2); color: #fff; box-shadow: 0 0 18px rgba(225,6,0,0.4); }
+  .gender-panel[data-genderpanel="ladies"] .tab-btn.active { background: var(--pink); border-color: var(--pink); box-shadow: 0 0 18px rgba(255,77,148,0.35); }
+
+  .subtabs {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: .4rem;
+    margin: 0 auto 2rem; padding: .45rem; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 50px; width: fit-content;
+  }
+  .subtab-btn {
+    padding: .48rem 1.05rem; background: transparent; border: none; border-radius: 50px;
+    color: var(--muted); font-weight: 700; font-size: .7rem; letter-spacing: 1px;
+    text-transform: uppercase; cursor: pointer; transition: .2s;
+  }
+  .subtab-btn:hover { color: #fff; }
+  .subtab-btn.active { background: var(--crimson); color: #fff; box-shadow: 0 0 16px rgba(225,6,0,0.4); }
+  .gender-panel[data-genderpanel="ladies"] .subtab-btn.active { background: var(--pink); box-shadow: 0 0 16px rgba(255,77,148,0.35); }
+
+  /* ===== ROSTER ===== */
+  .roster-panel { display: none; }
+  .roster-panel.active { display: block; animation: fadeUp .4s ease; }
+  .tier-panel { display: none; }
+  .tier-panel.active { display: block; animation: fadeUp .35s ease; }
+
+  .game-header { text-align: center; margin-bottom: .6rem; }
+  .game-label {
+    display: inline-block; padding: .32rem 1rem; font-size: .68rem; letter-spacing: 2px;
+    text-transform: uppercase; font-weight: 800; color: var(--gold-2);
+    border: 1px solid rgba(245,179,1,0.35); border-radius: 50px; background: rgba(245,179,1,0.06);
+  }
+  .gender-panel[data-genderpanel="ladies"] .game-label {
+    color: var(--pink); border-color: rgba(255,77,148,0.4); background: rgba(255,77,148,0.06);
+  }
+  .division-desc { text-align: center; color: var(--muted); max-width: 640px; margin: .4rem auto 2rem; font-size: .92rem; }
+  .grid { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .card {
+    position: relative; background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 2rem 1.4rem 1.6rem;
+    text-align: center; transition: transform .28s, border-color .28s, box-shadow .28s; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--crimson), var(--gold), var(--crimson));
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:hover { transform: translateY(-9px); border-color: rgba(245,179,1,0.45); box-shadow: 0 18px 50px rgba(225,6,0,0.22); }
+  .card:hover::before { opacity: 1; }
+  .avatar {
+    width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 1.1rem;
+    background: radial-gradient(circle at 30% 30%, var(--crimson-2), var(--crimson-dark));
+    border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 900;
+    color: var(--gold-2); box-shadow: 0 0 22px rgba(225,6,0,0.45);
+  }
+  .card h3 { font-family: 'Barlow Condensed', sans-serif; font-size: 1.5rem; letter-spacing: 1px; font-weight: 800; color: #fff; }
+  .role { color: var(--gold-2); font-size: .68rem; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 700; margin-top: 3px; }
+  .gender-panel[data-genderpanel="ladies"] .card { border-color: rgba(255,77,148,0.25); }
+  .gender-panel[data-genderpanel="ladies"] .card:hover { border-color: var(--pink); box-shadow: 0 18px 50px rgba(255,77,148,0.22); }
+  .gender-panel[data-genderpanel="ladies"] .card::before { background: linear-gradient(90deg, var(--pink), var(--gold), var(--pink)); }
+  .gender-panel[data-genderpanel="ladies"] .avatar {
+    background: radial-gradient(circle at 30% 30%, var(--pink), #5c0f30);
+    border-color: var(--pink); color: #fff; box-shadow: 0 0 22px rgba(255,77,148,0.45);
+  }
+  .gender-panel[data-genderpanel="ladies"] .role { color: var(--pink); }
+
+  /* ===== COMING SOON BOX ===== */
+  .coming-soon-box {
+    max-width: 520px; margin: 0 auto; padding: 2.5rem 1.5rem; text-align: center;
+    border: 2px dashed rgba(245, 179, 1, 0.45); background: rgba(245, 179, 1, 0.04);
+    border-radius: 16px; box-shadow: 0 0 35px rgba(245, 179, 1, 0.12); transition: .3s ease;
+  }
+  .coming-soon-box:hover { border-color: var(--gold); box-shadow: 0 0 50px rgba(245, 179, 1, 0.25); transform: translateY(-3px); }
+  .coming-soon-icon { font-size: 2.2rem; margin-bottom: .6rem; color: var(--gold-2); text-shadow: 0 0 18px rgba(245, 179, 1, 0.6); }
+  .coming-soon-title {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 2rem; font-weight: 900;
+    letter-spacing: 4px; color: var(--gold-2); text-shadow: 0 0 22px rgba(245, 179, 1, 0.45);
+  }
+  .coming-soon-sub { font-size: .85rem; color: var(--muted); margin-top: .4rem; letter-spacing: 1px; }
+
+  /* ===== JADWAL ===== */
+  .schedule-filters { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; }
+  .filter-btn {
+    padding: .45rem 1rem; background: var(--panel); border: 1px solid var(--line);
+    color: #ccc; font-weight: 700; border-radius: 50px; font-size: .68rem;
+    letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: .2s;
+  }
+  .filter-btn:hover { border-color: var(--gold); color: var(--gold-2); }
+  .filter-btn.active { background: var(--crimson); border-color: var(--crimson-2); color: #fff; box-shadow: 0 0 16px rgba(225,6,0,0.4); }
+  .filter-btn[data-filter="ladies"].active { background: var(--pink); border-color: var(--pink); }
+  .match {
+    position: relative; display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, #130000, var(--panel)); border: 1px solid var(--line);
+    border-left: 4px solid var(--gold); border-radius: 12px; padding: 1.15rem 1.5rem;
+    margin-bottom: 1rem; gap: 1rem; flex-wrap: wrap;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .match:hover { transform: translateX(6px); border-left-color: var(--crimson-2); box-shadow: 0 0 28px rgba(225,6,0,0.22); }
+  .match-left { flex: 1 1 300px; display: flex; flex-direction: column; gap: .4rem; }
+  .match-tags { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .match .teams { font-family: 'Barlow Condensed', sans-serif; font-size: 1.35rem; font-weight: 800; letter-spacing: 1px; color: #fff; }
+  .match .vs { color: var(--gold-2); margin: 0 .5rem; font-weight: 900; }
+  .match-right { display: flex; align-items: center; gap: 1.1rem; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .match .date { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+  .game-tag { padding: .2rem .7rem; border-radius: 6px; font-size: .62rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .gt-core  { background: rgba(245,179,1,0.12); color: var(--gold-2); border: 1px solid rgba(245,179,1,0.4); }
+  .gt-mlbb  { background: rgba(59,130,246,0.12); color: #7cb4ff; border: 1px solid rgba(59,130,246,0.4); }
+  .gt-ff    { background: rgba(249,115,22,0.12); color: #ffa86b; border: 1px solid rgba(249,115,22,0.4); }
+  .gt-delta { background: rgba(34,197,94,0.12); color: #6fe29a; border: 1px solid rgba(34,197,94,0.4); }
+  .gt-ladies{ background: rgba(255,77,148,0.12); color: var(--pink); border: 1px solid rgba(255,77,148,0.4); }
+  .tier-tag { padding: .2rem .7rem; border-radius: 6px; font-size: .62rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .tt-senior  { background: var(--crimson); color: #fff; }
+  .tt-team2   { background: rgba(245,179,1,0.15); color: var(--gold-2); border: 1px solid rgba(245,179,1,0.45); }
+  .tt-academy { background: rgba(124,252,0,0.12); color: #8cff5c; border: 1px solid rgba(124,252,0,0.4); }
+  .badge { padding: .3rem .95rem; border-radius: 8px; font-size: .68rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+  .win { background: rgba(225,6,0,0.18); color: var(--gold-2); border: 1px solid rgba(225,6,0,0.55); }
+  .upcoming { background: rgba(255,255,255,0.05); color: #ddd; border: 1px solid var(--line-strong); }
+
+  /* ===== STATS ===== */
+  .stats { display: grid; gap: 1.2rem; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); text-align: center; }
+  .stat { background: linear-gradient(180deg, var(--panel-2), var(--panel)); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.8rem 1rem; position: relative; overflow: hidden; }
+  .stat::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--crimson), var(--gold), var(--crimson)); }
+  .stat h2 { font-family: 'Barlow Condensed', sans-serif; font-size: 2.8rem; font-weight: 900; color: var(--gold-2); line-height: 1; text-shadow: 0 0 22px rgba(245,179,1,0.4); }
+  .stat p { font-size: .68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+  /* ===== SPONSOR ===== */
+  .sponsors { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+  .sponsors div {
+    padding: .9rem 2rem; border: 1px solid var(--line); background: var(--panel);
+    border-radius: 10px; color: #ddd; font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: 1.2rem; letter-spacing: 2px; transition: .25s;
+  }
+  .sponsors div:hover { border-color: var(--gold); color: var(--gold-2); box-shadow: 0 0 22px rgba(245,179,1,0.18); transform: translateY(-3px); }
+  .sponsors .coming-soon {
+    padding: 1.2rem 3rem; border: 2px dashed rgba(245, 179, 1, 0.45); background: rgba(245, 179, 1, 0.04);
+    border-radius: 12px; color: var(--gold-2); font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 800; font-size: 1.5rem; letter-spacing: 4px; text-align: center;
+    box-shadow: 0 0 25px rgba(245, 179, 1, 0.12); transition: .3s;
+  }
+  .sponsors .coming-soon:hover { border-color: var(--gold); box-shadow: 0 0 35px rgba(245, 179, 1, 0.28); transform: translateY(-3px); }
+
+  /* ===== CONTACT ===== */
+  .contact-wrap { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; align-items: start; }
+  .contact-info, .contact-form {
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 2rem 1.8rem; position: relative; overflow: hidden;
+  }
+  .contact-info::before, .contact-form::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+  }
+  .contact-info h3, .contact-form h3 {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 1.6rem; letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 1.2rem; color: var(--gold-2);
+  }
+  .contact-item { display: flex; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+  .contact-item:last-child { border-bottom: none; }
+  .contact-icon {
+    width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(225,6,0,0.12); border: 1px solid rgba(225,6,0,0.4);
+    color: var(--gold-2); font-size: 1.1rem; font-weight: 800;
+  }
+  .contact-item h4 { font-size: .64rem; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+  .contact-item p, .contact-item a { color: #eee; font-size: .95rem; font-weight: 500; word-break: break-word; }
+  .contact-item a:hover { color: var(--gold-2); }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; margin-bottom: .35rem; font-size: .64rem; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+  .form-group input, .form-group textarea, .form-group select {
+    width: 100%; padding: .85rem 1rem; background: #0a0a0a; border: 1px solid var(--line);
+    border-radius: 8px; color: #fff; font-size: .92rem; font-family: inherit; transition: .2s;
+  }
+  .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+    outline: none; border-color: var(--crimson-2); box-shadow: 0 0 0 3px rgba(225,6,0,0.15);
+  }
+  .form-group textarea { resize: vertical; min-height: 110px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-submit {
+    width: 100%; padding: 1rem; background: var(--crimson); border: none;
+    border-radius: 10px; color: #fff; font-weight: 800; letter-spacing: 1.5px;
+    text-transform: uppercase; font-size: .85rem; cursor: pointer; margin-top: .4rem;
+    transition: .25s; position: relative;
+  }
+  .form-submit:hover:not(:disabled) { background: var(--crimson-2); transform: translateY(-2px); box-shadow: 0 12px 28px rgba(225,6,0,0.4); }
+  .form-submit:disabled { opacity: 0.7; cursor: not-allowed; background: var(--crimson-dark); }
+  .form-submit.loading::after {
+    content: ''; display: inline-block; width: 14px; height: 14px; margin-left: 10px;
+    border: 2px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%;
+    animation: spin .7s linear infinite; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .form-status { margin-top: 1rem; padding: .85rem 1rem; border-radius: 8px; font-size: .88rem; display: none; text-align: center; font-weight: 600; }
+  .form-status.success { display: block; background: rgba(16,185,129,0.12); border: 1px solid #10b981; color: #34d399; }
+  .form-status.error { display: block; background: rgba(225,6,0,0.12); border: 1px solid var(--crimson-2); color: #ff8a8a; }
+
+  /* ===== FOOTER ===== */
+  footer { background: #050505; border-top: 1px solid var(--line); padding: 3rem 1.5rem 2rem; text-align: center; position: relative; z-index: 1; }
+  footer::before {
+    content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--crimson) 0 33.33%, var(--gold) 33.33% 66.66%, var(--crimson-2) 66.66% 100%);
+  }
+  .footer-logo { width: 62px; height: 62px; border-radius: 50%; border: 2px solid var(--gold); margin: 0 auto .9rem; object-fit: cover; }
+  .socials { display: flex; gap: .8rem; justify-content: center; margin: 1.2rem 0; }
+  .socials a {
+    width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--panel); border: 1px solid var(--line-strong); color: #ddd;
+    font-weight: 800; font-size: .8rem; transition: .25s;
+  }
+  .socials a:hover { background: var(--crimson); border-color: var(--crimson-2); color: #fff; transform: translateY(-3px); box-shadow: 0 0 20px rgba(225,6,0,0.45); }
+  .footer-links { display: flex; gap: 1.4rem; justify-content: center; flex-wrap: wrap; margin: 1rem 0; font-size: .8rem; }
+  .footer-links a { color: var(--muted); transition: .2s; }
+  .footer-links a:hover { color: var(--gold-2); }
+  footer p { color: var(--muted-2); font-size: .82rem; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) { .contact-wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 720px) {
+    .nav-links {
+      position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: flex-start;
+      background: rgba(7,7,7,0.97); backdrop-filter: blur(14px); padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--line); display: none; gap: 1rem;
+    }
+    .nav-links.open { display: flex; }
+    .menu-toggle { display: block; }
+    nav { position: relative; }
+    .form-row { grid-template-columns: 1fr; }
+    .match { flex-direction: column; align-items: flex-start; }
+    .match-right { width: 100%; justify-content: space-between; margin-left: 0; }
+    .hero-stats { gap: 1.6rem; }
+    section { padding: 4.5rem 0; }
+    .gender-btn { min-width: 170px; padding: .9rem 1.6rem; font-size: 1.1rem; }
+  }
+  /* ===== HERO ORIGIN ===== */
+.hero-origin {
+  max-width: 700px;
+  margin: 3.5rem auto 0;
+  padding: 1.8rem 2rem;
+  border: 1px solid rgba(245, 179, 1, 0.25);
+  border-left: 4px solid var(--crimson);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 35px rgba(225, 6, 0, 0.12);
+  text-align: left;
+  transition: .3s;
+}
+.hero-origin:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 45px rgba(245, 179, 1, 0.18);
+  transform: translateY(-3px);
+}
+.origin-quote {
+  color: #ccc;
+  font-size: .95rem;
+  line-height: 1.75;
+  font-style: italic;
+  margin: 0;
+}
+.origin-quote em {
+  font-style: normal;
+  color: var(--gold-2);
+  font-weight: 700;
+}
+.origin-tag {
+  display: inline-block;
+  margin-top: .9rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: .85rem;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--crimson-2);
+  text-shadow: 0 0 12px rgba(225, 6, 0, 0.5);
+}
+</style>
+</head>
+<body>
+
+<!-- PRELOADER LOGO PECAH -->
+<div id="shatterPreloader">
+  <div class="shatter-stage">
+    <div class="logo-piece p1"></div>
+    <div class="logo-piece p2"></div>
+    <div class="logo-piece p3"></div>
+    <div class="logo-piece p4"></div>
+    <div class="logo-piece p5"></div>
+    <div class="logo-piece p6"></div>
+    <div class="logo-piece p7"></div>
+    <div class="logo-piece p8"></div>
+    <div class="logo-flash"></div>
+  </div>
+</div>
+
+<header id="siteHeader">
+  <nav>
+    <div class="brand">
+      <img src="logo.png" alt="TCR Logo">
+      <div class="brand-text">
+        TCR ESPORT
+        <small>THE CRIMSON REAPER</small>
+      </div>
+    </div>
+    <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <ul class="nav-links">
+      <li><a href="#roster">Roster</a></li>
+      <li><a href="#jadwal">Jadwal</a></li>
+      <li><a href="#prestasi">Prestasi</a></li>
+      <li><a href="#sponsor">Partner</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <img src="logo.png" alt="TCR Logo" class="hero-logo">
+    <div class="hero-kicker">
+      <span class="dot"></span> Official Website TCR ESPORTS
+    </div>
+    <h1>
+      THE CRIMSON REAPER
+      <span>TCR ESPORT</span>
+    </h1>
+    <p>No mercy. No escape. Kami membangun generasi pemain profesional lintas divisi — dari Core Runners, Mobile Legends, Free Fire, Delta Force, hingga Ladies Division.</p>
+    <div class="hero-actions">
+      <a href="#roster" class="btn">⚔ Lihat Roster</a>
+      <a href="#contact" class="btn btn-ghost">Hubungi Kami</a>
+    </div>
+ <div class="hero-origin">
+      <p class="origin-quote">
+        “Berawal dari tim yang kehilangan arah, kini TCR Esport bangkit dan dinobatkan sebagai <em>Sang Raja yang Tak Terkalahkan di setiap turnamen."</em>”
+      </p>
+      <span class="origin-tag">— The Crimson Reaper</span>
+    </div>
+</section>
+
+<section id="roster">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-kicker">Our Squads</span>
+      <h2 class="section-title">Roster <em>Divisions</em></h2>
+      <p class="section-sub">Pilih kategori Main atau Ladies, lalu pilih game dan tier untuk melihat skuad lengkap.</p>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="gender-tabs reveal">
+      <button class="gender-btn active" data-gender="main">
+        👑 MAIN
+        <small>Putra / Male Division</small>
+      </button>
+      <button class="gender-btn" data-gender="ladies">
+        🌸 LADIES
+        <small>Putri / Female Division</small>
+      </button>
+    </div>
+
+    <!-- ================= MAIN DIVISION ================= -->
+    <div class="gender-panel active" data-genderpanel="main">
+      <div class="tabs">
+        <button class="tab-btn active" data-game="core">🎯 Core Runners</button>
+        <button class="tab-btn" data-game="mlbb">🏆 Mobile Legends</button>
+        <button class="tab-btn" data-game="ff">🔥 Free Fire</button>
+        <button class="tab-btn" data-game="delta">🪖 Delta Force</button>
+      </div>
+
+      <!-- MAIN: CORE RUNNERS -->
+      <div class="roster-panel active" data-panel="core">
+        <div class="game-header"><span class="game-label">Core Runners — Main</span></div>
+        <div class="subtabs" data-subtabs="core">
+          <button class="subtab-btn active" data-tier="core-senior">Senior</button>
+          <button class="subtab-btn" data-tier="core-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="core-academy">Academy</button>
+        </div>
+
+        <div class="tier-panel active" data-tierpanel="core-senior">
+          <p class="division-desc">Senior Team Core Runners — skuad utama divisi multi-game.</p>
+          <div class="grid">
+            <div class="card"><div class="avatar">D</div><h3>DraceLy</h3><p class="role">Rusher</p></div>
+            <div class="card"><div class="avatar">S</div><h3>STRIX</h3><p class="role">Sniper</p></div>
+            <div class="card"><div class="avatar">S</div><h3>SALMONK</h3><p class="role">Sniper/Support</p></div>
+            <div class="card"><div class="avatar">K</div><h3>KoreK</h3><p class="role">Duelist</p></div>
+            <div class="card"><div class="avatar">A</div><h3>AFRain</h3><p class="role">Support</p></div>
+          </div>
+        </div>
+
+        <div class="tier-panel" data-tierpanel="core-team2">
+          <p class="division-desc">Team 2 Core Runners — skuad kompetitif backup.</p>
+          <div class="grid">
+            <div class="card"><div class="avatar">B</div><h3>Bunny90s</h3><p class="role">Rusher</p></div>
+            <div class="card"><div class="avatar">G</div><h3>Gutpiee</h3><p class="role">Support</p></div>
+            <div class="card"><div class="avatar">W</div><h3>Wen</h3><p class="role">Tanker/Sniper</p></div>
+            <div class="card"><div class="avatar">A</div><h3>Aoxx</h3><p class="role">Duelist</p></div>
+            <div class="card"><div class="avatar">W</div><h3>WhoAmI?</h3><p class="role">Flexible</p></div>
+          </div>
+        </div>
+
+        <div class="tier-panel" data-tierpanel="core-academy">
+          <p class="division-desc">Academy Core Runners — pembinaan bibit muda.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Divisi Core Runners akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN: MOBILE LEGENDS (COMING SOON) -->
+      <div class="roster-panel" data-panel="mlbb">
+        <div class="game-header"><span class="game-label">Mobile Legends — Main</span></div>
+        <div class="subtabs" data-subtabs="mlbb">
+          <button class="subtab-btn active" data-tier="mlbb-senior">Senior</button>
+          <button class="subtab-btn" data-tier="mlbb-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="mlbb-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="mlbb-senior">
+          <p class="division-desc">Senior Team Mobile Legends — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Senior Divisi Mobile Legends akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="mlbb-team2">
+          <p class="division-desc">Team 2 Mobile Legends — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Divisi Mobile Legends akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="mlbb-academy">
+          <p class="division-desc">Academy Mobile Legends — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Divisi Mobile Legends akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN: FREE FIRE (COMING SOON) -->
+      <div class="roster-panel" data-panel="ff">
+        <div class="game-header"><span class="game-label">Free Fire — Main</span></div>
+        <div class="subtabs" data-subtabs="ff">
+          <button class="subtab-btn active" data-tier="ff-senior">Senior</button>
+          <button class="subtab-btn" data-tier="ff-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="ff-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="ff-senior">
+          <p class="division-desc">Senior Team Free Fire — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Senior Divisi Free Fire akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="ff-team2">
+          <p class="division-desc">Team 2 Free Fire — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Divisi Free Fire akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="ff-academy">
+          <p class="division-desc">Academy Free Fire — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Divisi Free Fire akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MAIN: DELTA FORCE (COMING SOON) -->
+      <div class="roster-panel" data-panel="delta">
+        <div class="game-header"><span class="game-label">Delta Force — Main</span></div>
+        <div class="subtabs" data-subtabs="delta">
+          <button class="subtab-btn active" data-tier="delta-senior">Senior</button>
+          <button class="subtab-btn" data-tier="delta-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="delta-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="delta-senior">
+          <p class="division-desc">Senior Team Delta Force — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Senior Divisi Delta Force akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="delta-team2">
+          <p class="division-desc">Team 2 Delta Force — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Divisi Delta Force akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="delta-academy">
+          <p class="division-desc">Academy Delta Force — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Divisi Delta Force akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /MAIN DIVISION -->
+
+    <!-- ================= LADIES DIVISION ================= -->
+    <div class="gender-panel" data-genderpanel="ladies">
+      <div class="tabs">
+        <button class="tab-btn active" data-game="core">🎯 Core Runners</button>
+        <button class="tab-btn" data-game="mlbb">🏆 Mobile Legends</button>
+        <button class="tab-btn" data-game="ff">🔥 Free Fire</button>
+        <button class="tab-btn" data-game="delta">🪖 Delta Force</button>
+      </div>
+
+      <!-- LADIES: CORE RUNNERS -->
+      <div class="roster-panel active" data-panel="core">
+        <div class="game-header"><span class="game-label">Core Runners — Ladies</span></div>
+        <div class="subtabs" data-subtabs="core">
+          <button class="subtab-btn active" data-tier="core-senior">Senior</button>
+          <button class="subtab-btn" data-tier="core-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="core-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="core-senior">
+          <p class="division-desc">Senior Ladies Core Runners — skuad utama female multi-game.</p>
+          <div class="grid">
+            <div class="card"><div class="avatar">V</div><h3>VerinnLy</h3><p class="role">Support</p></div>
+            <div class="card"><div class="avatar">M</div><h3>Merta</h3><p class="role">Duelist</p></div>
+            <div class="card"><div class="avatar">N</div><h3>Norry</h3><p class="role">Rusher</p></div>
+            <div class="card"><div class="avatar">P</div><h3>Peyyie</h3><p class="role">Rusher</p></div>
+            <div class="card"><div class="avatar">A</div><h3>April</h3><p class="role">Suppport</p></div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="core-team2">
+          <p class="division-desc">Team 2 Ladies Core Runners — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Ladies Core Runners akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="core-academy">
+          <p class="division-desc">Academy Ladies Core Runners — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Ladies Core Runners akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LADIES: MOBILE LEGENDS (COMING SOON) -->
+      <div class="roster-panel" data-panel="mlbb">
+        <div class="game-header"><span class="game-label">Mobile Legends — Ladies</span></div>
+        <div class="subtabs" data-subtabs="mlbb">
+          <button class="subtab-btn active" data-tier="mlbb-senior">Senior</button>
+          <button class="subtab-btn" data-tier="mlbb-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="mlbb-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="mlbb-senior">
+          <p class="division-desc">Senior Ladies Mobile Legends — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Senior Ladies Mobile Legends akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="mlbb-team2">
+          <p class="division-desc">Team 2 Ladies Mobile Legends — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Ladies Mobile Legends akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="mlbb-academy">
+          <p class="division-desc">Academy Ladies Mobile Legends — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Ladies Mobile Legends akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LADIES: FREE FIRE (COMING SOON) -->
+      <div class="roster-panel" data-panel="ff">
+        <div class="game-header"><span class="game-label">Free Fire — Ladies</span></div>
+        <div class="subtabs" data-subtabs="ff">
+          <button class="subtab-btn active" data-tier="ff-senior">Senior</button>
+          <button class="subtab-btn" data-tier="ff-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="ff-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="ff-senior">
+          <p class="division-desc">Senior Ladies Free Fire — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Senior Ladies Free Fire akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="ff-team2">
+          <p class="division-desc">Team 2 Ladies Free Fire — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Ladies Free Fire akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="ff-academy">
+          <p class="division-desc">Academy Ladies Free Fire — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Ladies Free Fire akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LADIES: DELTA FORCE (COMING SOON) -->
+      <div class="roster-panel" data-panel="delta">
+        <div class="game-header"><span class="game-label">Delta Force — Ladies</span></div>
+        <div class="subtabs" data-subtabs="delta">
+          <button class="subtab-btn active" data-tier="delta-senior">Senior</button>
+          <button class="subtab-btn" data-tier="delta-team2">Team 2</button>
+          <button class="subtab-btn" data-tier="delta-academy">Academy</button>
+        </div>
+        <div class="tier-panel active" data-tierpanel="delta-senior">
+          <p class="division-desc">Senior Ladies Delta Force — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Senior Ladies Delta Force akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="delta-team2">
+          <p class="division-desc">Team 2 Ladies Delta Force — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Team 2 Ladies Delta Force akan segera hadir</div>
+          </div>
+        </div>
+        <div class="tier-panel" data-tierpanel="delta-academy">
+          <p class="division-desc">Academy Ladies Delta Force — segera hadir.</p>
+          <div class="coming-soon-box">
+            <div class="coming-soon-icon">⚔</div>
+            <div class="coming-soon-title">COMING SOON</div>
+            <div class="coming-soon-sub">Academy Ladies Delta Force akan segera hadir</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /LADIES DIVISION -->
+  </div>
+</section>
+
+<section id="jadwal">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-kicker">Match Schedule</span>
+      <h2 class="section-title">Jadwal <em>Pertandingan</em></h2>
+      <p class="section-sub">Filter berdasarkan divisi game atau Ladies untuk melihat jadwal yang relevan.</p>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="schedule-filters reveal">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="core">🎯 Core Runners</button>
+      <button class="filter-btn" data-filter="mlbb">🏆 Mobile Legends</button>
+      <button class="filter-btn" data-filter="ff">🔥 Free Fire</button>
+      <button class="filter-btn" data-filter="delta">🪖 Delta Force</button>
+      <button class="filter-btn" data-filter="ladies">🌸 Ladies</button>
+    </div>
+
+    <div class="match reveal" data-game="core">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-core">🎯 Core Runners</span>
+          <span class="tier-tag tt-senior">Senior</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER <span class="vs">VS</span> DRAGON</div>
+      </div>
+      <div class="match-right">
+        <span class="date">12 Mei 2025 — 19:00</span>
+        <span class="badge win">Menang 3-1</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="mlbb">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-mlbb">🏆 Mobile Legends</span>
+          <span class="tier-tag tt-senior">Senior</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER <span class="vs">VS</span> TITAN</div>
+      </div>
+      <div class="match-right">
+        <span class="date">18 Mei 2025 — 20:00</span>
+        <span class="badge win">Menang 2-0</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="ff">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-ff">🔥 Free Fire</span>
+          <span class="tier-tag tt-team2">Team 2</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER 2 <span class="vs">VS</span> PHOENIX</div>
+      </div>
+      <div class="match-right">
+        <span class="date">20 Mei 2025 — 18:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="delta">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-delta">🪖 Delta Force</span>
+          <span class="tier-tag tt-senior">Senior</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER <span class="vs">VS</span> REAPERS</div>
+      </div>
+      <div class="match-right">
+        <span class="date">22 Mei 2025 — 18:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="ladies">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-ladies">🌸 Ladies MLBB</span>
+          <span class="tier-tag tt-senior">Senior</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER <span class="vs">VS</span> VALKYRIE</div>
+      </div>
+      <div class="match-right">
+        <span class="date">23 Mei 2025 — 19:30</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="ladies">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-ladies">🌸 Ladies Free Fire</span>
+          <span class="tier-tag tt-academy">Academy</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER ACADEMY <span class="vs">VS</span> QUEEN CUP</div>
+      </div>
+      <div class="match-right">
+        <span class="date">24 Mei 2025 — 17:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="mlbb">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-mlbb">🏆 Mobile Legends</span>
+          <span class="tier-tag tt-team2">Team 2</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER 2 <span class="vs">VS</span> WOLVES</div>
+      </div>
+      <div class="match-right">
+        <span class="date">25 Mei 2025 — 19:30</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="core">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-core">🎯 Core Runners</span>
+          <span class="tier-tag tt-team2">Team 2</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER 2 <span class="vs">VS</span> SHADOW</div>
+      </div>
+      <div class="match-right">
+        <span class="date">26 Mei 2025 — 20:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="ff">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-ff">🔥 Free Fire</span>
+          <span class="tier-tag tt-senior">Senior</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER <span class="vs">VS</span> FLAME</div>
+      </div>
+      <div class="match-right">
+        <span class="date">27 Mei 2025 — 21:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="delta">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-delta">🪖 Delta Force</span>
+          <span class="tier-tag tt-academy">Academy</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER ACADEMY <span class="vs">VS</span> ROOKIE CUP</div>
+      </div>
+      <div class="match-right">
+        <span class="date">28 Mei 2025 — 17:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+
+    <div class="match reveal" data-game="core">
+      <div class="match-left">
+        <div class="match-tags">
+          <span class="game-tag gt-core">🎯 Core Runners</span>
+          <span class="tier-tag tt-academy">Academy</span>
+        </div>
+        <div class="teams">THE CRIMSON REAPER ACADEMY <span class="vs">VS</span> FUTURE</div>
+      </div>
+      <div class="match-right">
+        <span class="date">29 Mei 2025 — 16:00</span>
+        <span class="badge upcoming">Upcoming</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="prestasi">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-kicker">Achievements</span>
+      <h2 class="section-title">Prestasi <em>Kami</em></h2>
+      <p class="section-sub">Rekam jejak TCR Esport di berbagai turnamen dan kompetisi.</p>
+      <div class="section-divider"></div>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><h2>10</h2><p>Turnamen</p></div>
+      <div class="stat"><h2>9</h2><p>Juara</p></div>
+      <div class="stat"><h2>99.5%</h2><p>Win Rate</p></div>
+      <div class="stat"><h2>87</h2><p>Followers</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="sponsor">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-kicker">Our Partners</span>
+      <h2 class="section-title">Partner <em>& Sponsor</em></h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="sponsors reveal">
+      <div class="coming-soon">COMING SOON</div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="section-kicker">Get In Touch</span>
+      <h2 class="section-title">Contact <em>& Partnership</em></h2>
+      <p class="section-sub">Untuk kerja sama, tryout, media, atau pertanyaan lain — hubungi kami.</p>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="contact-wrap">
+      <div class="contact-info reveal">
+        <h3>📞 Hubungi Kami</h3>
+        <div class="contact-item">
+          <div class="contact-icon">✉</div>
+          <div>
+            <h4>Email</h4>
+            <p><a href="mailto:contact@tcresport.gg">contact@tcresport.gg</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div>
+            <h4>WhatsApp / Business</h4>
+            <p><a href="https://wa.me/6285175162336" target="_blank">+62 851-7516-2336</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🎮</div>
+          <div>
+            <h4>Discord Server</h4>
+            <p><a href="https://discord.gg/N2kufAUkm" target="_blank">discord.gg/tcresport</a></p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h4>Lokasi</h4>
+            <p>Depok, Indonesia</p>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕒</div>
+          <div>
+            <h4>Jam Operasional</h4>
+            <p>Senin – Sabtu, 08:00 – 23:00 WIB</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form reveal">
+        <h3>✉ Kirim Pesan</h3>
+        <form id="contactForm" action="https://formspree.io/f/mrpklqpj" method="POST">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="name">Nama</label>
+              <input type="text" id="name" name="name" placeholder="Nama lengkap" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="_replyto" placeholder="nama@gmail.com" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="subject">Subjek</label>
+            <select id="subject" name="subject" required>
+              <option value="">— Pilih subjek —</option>
+              <option value="partnership">Kerja Sama / Sponsorship</option>
+              <option value="tryout-main">Tryout Main Team</option>
+              <option value="tryout-ladies">Tryout Ladies Team</option>
+              <option value="media">Media & Press</option>
+              <option value="other">Lainnya</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="message">Pesan</label>
+            <textarea id="message" name="message" placeholder="Tulis pesanmu di sini..." required></textarea>
+          </div>
+          <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
+          <button type="submit" class="form-submit" id="submitBtn">Kirim Pesan ⚔</button>
+          <div class="form-status" id="formStatus"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <img src="logo.png" alt="TCR Logo" class="footer-logo">
+  <div class="socials">
+    <a href="#" title="Instagram">IG</a>
+    <a href="#" title="Twitter / X">X</a>
+    <a href="#" title="YouTube">YT</a>
+    <a href="#" title="Discord">DC</a>
+    <a href="#" title="TikTok">TT</a>
+  </div>
+  <div class="footer-links">
+    <a href="#roster">Roster</a>
+    <a href="#jadwal">Jadwal</a>
+    <a href="#prestasi">Prestasi</a>
+    <a href="#sponsor">Partner</a>
+    <a href="#contact">Contact</a>
+  </div>
+  <p><strong>The Crimson Reaper Esport</strong> — &copy; 2025. All rights reserved.</p>
+</footer>
+
+<script>
+  // ===== SHATTER PRELOADER =====
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      const preloader = document.getElementById('shatterPreloader');
+      if (preloader) preloader.classList.add('done');
+    }, 2700);
+  });
+
+  // Navbar scroll
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 30) header.classList.add('scrolled');
+    else header.classList.remove('scrolled');
+  });
+
+  // Mobile menu
+  document.querySelectorAll('.nav-links a').forEach(link => {
+    link.addEventListener('click', () => {
+      document.querySelector('.nav-links').classList.remove('open');
+    });
+  });
+
+  // Gender tabs
+  const genderBtns = document.querySelectorAll('.gender-btn');
+  const genderPanels = document.querySelectorAll('.gender-panel');
+  genderBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      genderBtns.forEach(b => b.classList.remove('active'));
+      genderPanels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const g = btn.getAttribute('data-gender');
+      document.querySelector(`.gender-panel[data-genderpanel="${g}"]`).classList.add('active');
+    });
+  });
+
+  // Game + tier tabs
+  document.querySelectorAll('.gender-panel').forEach(gp => {
+    const gameBtns = gp.querySelectorAll('.tab-btn');
+    const rosterPanels = gp.querySelectorAll('.roster-panel');
+
+    gameBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameBtns.forEach(b => b.classList.remove('active'));
+        rosterPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const game = btn.getAttribute('data-game');
+        gp.querySelector(`.roster-panel[data-panel="${game}"]`).classList.add('active');
+      });
+    });
+
+    gp.querySelectorAll('.subtabs').forEach(sub => {
+      const tierBtns = sub.querySelectorAll('.subtab-btn');
+      const gameKey = sub.getAttribute('data-subtabs');
+      const parentPanel = gp.querySelector(`.roster-panel[data-panel="${gameKey}"]`);
+      const tierPanels = parentPanel.querySelectorAll('.tier-panel');
+
+      tierBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tierBtns.forEach(b => b.classList.remove('active'));
+          tierPanels.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          const tier = btn.getAttribute('data-tier');
+          parentPanel.querySelector(`.tier-panel[data-tierpanel="${tier}"]`).classList.add('active');
+        });
+      });
+    });
+  });
+
+  // Schedule filter
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const matches = document.querySelectorAll('.match');
+  filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const filter = btn.getAttribute('data-filter');
+      matches.forEach(m => {
+        const g = m.getAttribute('data-game');
+        m.style.display = (filter === 'all' || g === filter) ? 'flex' : 'none';
+      });
+    });
+  });
+
+  // Scroll reveal
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        en.target.classList.add('visible');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ===== FORMSPREE AJAX SUBMIT =====
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+  const submitBtn = document.getElementById('submitBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    status.className = 'form-status';
+    status.textContent = '';
+
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+    submitBtn.textContent = 'Mengirim';
+
+    try {
+      const data = new FormData(form);
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: data,
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (res.ok) {
+        status.classList.add('success');
+        status.textContent = '✅ Pesan terkirim! Kami akan membalas dalam 1×24 jam.';
+        form.reset();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        status.classList.add('error');
+        status.textContent = '❌ Gagal mengirim: ' + (errData.error || 'Terjadi kesalahan.');
+      }
+    } catch (err) {
+      status.classList.add('error');
+      status.textContent = '❌ Koneksi gagal. Periksa internet kamu lalu coba lagi.';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('loading');
+      submitBtn.textContent = 'Kirim Pesan ⚔';
+      setTimeout(() => {
+        status.className = 'form-status';
+        status.textContent = '';
+      }, 7000);
+    }
+  });
+</script>
+
+</body>
+</html>
