@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0303">
+<title>TCR ESPORT — Control Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+:root{
+  --bg:#0a0303;--ink:#070202;--s1:#140606;--s2:#1c0909;--s3:#2a1010;
+  --ln:rgba(230,25,46,.10);--ln2:rgba(230,25,46,.24);
+  --tx:#fff5ee;--dim:#c2a89e;--mut:#8a6f68;
+  --fire:#f5b915;--fire2:#ffd84d;--ice:#ff4055;--ok:#43f0a0;--warn:#ffb300;--err:#ff3d55;
+  --head:'Chakra Petch',Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{min-height:100svh;color:var(--tx);font-size:14px;line-height:1.45;overflow-x:hidden;padding-bottom:calc(96px + env(safe-area-inset-bottom));background:radial-gradient(40rem 24rem at 100% -5%,rgba(245,185,21,.12),transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,select,textarea{font-family:inherit}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:rgba(10,3,3,.9);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln2)}
+.topbar:after{content:"";position:absolute;left:0;bottom:-1px;width:140px;height:2px;background:var(--fire)}
+.tb-left,.tb-right{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-logo{width:38px;height:38px;overflow:hidden;flex:none;background:var(--s2);border:1px solid var(--fire);border-radius:8px}
+.tb-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.tb-brand{font:700 15px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;font-style:italic}
+.tb-brand span{color:var(--fire)}
+.tb-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;background:var(--s1);border:1px solid var(--ln2);font:600 11.5px var(--head);white-space:nowrap;border-radius:6px}
+.tb-pill i{color:var(--fire)}
+.tb-pill.manager{background:linear-gradient(135deg,var(--fire),#c98f06);color:#1a0602;border-color:var(--fire2)}
+.tb-pill.manager i{color:#1a0602}
+.tb-avatar{width:36px;height:36px;background:var(--fire);color:#1a0602;font-weight:800;display:grid;place-items:center;flex:none;border-radius:8px;overflow:hidden}
+.avatar-menu{position:fixed;top:60px;right:14px;z-index:400;display:none;min-width:210px;padding:6px;background:var(--s2);border:1px solid var(--ln2);border-top:2px solid var(--fire);box-shadow:0 24px 60px rgba(0,0,0,.6);border-radius:8px}
+.avatar-menu.active{display:block}
+.avatar-menu>div{padding:8px 12px;font-size:12px;color:var(--mut)}
+.avatar-menu button{width:100%;display:flex;gap:10px;align-items:center;padding:10px 12px;font-size:13px;font-weight:600;text-align:left;border-radius:6px}
+.avatar-menu button:hover{background:var(--s3)}
+.avatar-menu .danger{color:var(--err)}
+
+/* SHELL & NAV */
+.shell{width:min(100%,1180px);margin:0 auto;padding:18px 14px}
+.tab-page{display:none}.tab-page.active{display:block;animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.nav{position:fixed;z-index:250;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;padding:0 0 env(safe-area-inset-bottom);background:rgba(10,3,3,.96);border:1px solid var(--ln2);border-top:2px solid var(--fire);border-radius:8px;box-shadow:0 -12px 30px rgba(0,0,0,.45)}
+.nav-btn{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 9px;font:600 9.5px var(--head);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);transition:.2s;border-radius:6px}
+.nav-btn i{font-size:17px}
+.nav-btn:hover{color:var(--tx)}
+.nav-btn.active{color:var(--fire)}
+.nav-btn.active:before{content:"";position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--fire);border-radius:2px}
+
+/* CARD */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 40%),var(--s1);border:1px solid var(--ln2);border-left:3px solid var(--fire);padding:20px;margin-bottom:16px;border-radius:6px}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.card-ic{width:34px;height:34px;display:grid;place-items:center;background:rgba(245,185,21,.16);color:var(--fire2);font-size:14px;flex:none;border-radius:8px;border:1px solid var(--fire)}
+.card-title{font:700 15px/1.1 var(--head);letter-spacing:.1em;text-transform:uppercase}
+
+/* HERO */
+.mgr-hero{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px;padding:clamp(16px,2.4vw,26px);border:1px solid var(--ln2);border-left:4px solid var(--fire);background:linear-gradient(100deg,rgba(245,185,21,.2),transparent 60%),var(--s1);border-radius:6px}
+.mh-k{font:600 11px var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--fire)}
+.mh-t{margin-top:6px;font:700 clamp(20px,3vw,30px)/1.1 var(--head);text-transform:uppercase;font-style:italic}
+.mh-t b{color:var(--ice)}
+.mh-stats{display:flex;gap:clamp(14px,3vw,34px)}
+.mh-s{display:flex;flex-direction:column}
+.mh-s span{font:700 clamp(20px,3vw,30px)/1 var(--head);color:var(--fire2)}
+.mh-s i{margin-top:5px;font:600 10.5px var(--head);font-style:normal;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)}
+
+/* TABLE */
+.dash-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.dash-table th{text-align:left;color:var(--mut);font-size:.7rem;letter-spacing:1.2px;text-transform:uppercase;padding:10px;border-bottom:1px solid var(--ln2);font-family:var(--head);font-weight:700}
+.dash-table td{padding:12px 10px;border-bottom:1px solid var(--ln);font-size:.92rem;vertical-align:middle}
+.dash-table tr:hover td{background:rgba(245,185,21,.06)}
+.pill{display:inline-block;padding:4px 10px;border-radius:6px;font-size:.68rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;font-family:var(--head)}
+.pill.active{background:rgba(67,240,160,.15);color:var(--ok);border:1px solid rgba(67,240,160,.4)}
+.pill.captain{background:rgba(245,185,21,.18);color:var(--fire2);border:1px solid var(--fire)}
+.pill.upcoming{background:rgba(255,64,85,.15);color:var(--ice);border:1px solid var(--ice)}
+.pill.win{background:rgba(67,240,160,.15);color:var(--ok);border:1px solid rgba(67,240,160,.4)}
+.pill.lose{background:rgba(138,111,104,.15);color:var(--mut);border:1px solid var(--mut)}
+.pill.pending{background:rgba(255,179,0,.15);color:var(--warn);border:1px solid var(--warn)}
+.pill.banned{background:rgba(255,61,85,.15);color:var(--err);border:1px solid var(--err)}
+.pill.open{background:rgba(67,240,160,.15);color:var(--ok);border:1px solid rgba(67,240,160,.4)}
+.pill.closed{background:rgba(138,111,104,.15);color:var(--mut);border:1px solid var(--mut)}
+
+/* FORM */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font:600 10.5px var(--head);text-transform:uppercase;letter-spacing:.08em;color:var(--dim)}
+.field input,.field select,.field textarea{background:var(--ink);border:1px solid var(--ln2);border-bottom:2px solid var(--ln2);color:var(--tx);border-radius:6px;padding:10px 12px;font-size:13.5px;outline:none;width:100%}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{border-bottom-color:var(--fire)}
+
+/* BUTTONS */
+.btn3d{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 22px;border-radius:8px;background:var(--fire);color:#1a0602;font:700 13px var(--head);text-transform:uppercase;letter-spacing:.1em;box-shadow:0 6px 0 #a37a00,0 14px 22px rgba(0,0,0,.55);cursor:pointer}
+.btn3d:active{transform:translateY(5px);box-shadow:0 1px 0 #a37a00}
+.btn3d.ghost{background:var(--s2);color:var(--tx);box-shadow:0 6px 0 #050403}
+.btn3d.sm{height:34px;padding:0 14px;font-size:11.5px}
+.btn3d.danger{background:var(--err);color:#fff;box-shadow:0 6px 0 #7a0a10}
+.btn3d.ok{background:var(--ok);color:#03210f;box-shadow:0 6px 0 #0b6b3a}
+.btn3d:disabled{opacity:.5;cursor:not-allowed;box-shadow:0 3px 0 #6a5000}
+
+/* TOAST */
+.toast-wrap{position:fixed;top:68px;right:14px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:12px 16px;background:var(--s2);border:1px solid var(--ln2);border-left:4px solid var(--fire);font-size:13px;font-weight:600;min-width:220px;max-width:320px;box-shadow:0 14px 34px rgba(0,0,0,.45);border-radius:6px;pointer-events:auto}
+.toast.success{border-left-color:var(--ok)}
+.toast.error{border-left-color:var(--err)}
+
+@media(min-width:900px){
+  body{padding:0 0 40px 0}
+  .nav{left:0;right:0;top:61px;bottom:auto;width:auto;height:48px;padding:0 max(14px,calc((100vw - 1120px)/2));flex-direction:row;justify-content:flex-start;gap:4px;border:0;border-bottom:1px solid var(--ln2);border-radius:0;background:rgba(10,3,3,.96);backdrop-filter:blur(14px)}
+  .nav-btn{flex:none;flex-direction:row;gap:9px;min-height:48px;padding:0 20px;font-size:12px}
+  .nav-btn i{font-size:14px}
+  .nav-btn.active:before{top:auto;bottom:0;left:0;right:0;width:auto;height:3px;border-radius:0}
+  .shell{padding-top:78px;padding-left:14px;padding-right:14px}
+  .topbar{padding-left:max(14px,calc((100vw - 1120px)/2));padding-right:max(14px,calc((100vw - 1120px)/2))}
+}
+@media(max-width:760px){
+  .tb-brand{font-size:13px}
+  .tb-pill:not(.manager){display:none}
+  .shell{padding:14px 12px}
+  .card{padding:16px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-left">
+    <div class="tb-logo"><img src="assets/emblem.png" alt="TCR"></div>
+    <div class="tb-brand">TCR<span> ESPORT</span></div>
+    <div class="tb-pill manager" id="role-badge"><i class="fa-solid fa-user-shield"></i><span>MANAGER</span></div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-pill"><i class="fa-solid fa-users"></i><span id="ov-users-count">0</span> accounts</div>
+    <button class="tb-avatar" id="tb-avatar" onclick="toggleAvatarMenu()">M</button>
+  </div>
+</div>
+
+<div class="avatar-menu" id="avatar-menu">
+  <div id="avatar-uname">@manager</div>
+  <button onclick="location.href='dashboard.html'"><i class="fa-solid fa-user"></i>Player Dashboard</button>
+  <button onclick="location.href='index.html'"><i class="fa-solid fa-house"></i>Beranda Publik</button>
+  <button class="danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+</div>
+
+<nav class="nav" id="main-nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><i class="fa-solid fa-gauge-high"></i><span>Overview</span></button>
+  <button class="nav-btn" data-tab="roster" onclick="switchTab('roster')"><i class="fa-solid fa-users"></i><span>Roster</span></button>
+  <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')"><i class="fa-solid fa-calendar"></i><span>Match</span></button>
+  <button class="nav-btn" data-tab="divisions" onclick="switchTab('divisions')"><i class="fa-solid fa-gamepad"></i><span>Divisi</span></button>
+  <button class="nav-btn" data-tab="recruit" onclick="switchTab('recruit')"><i class="fa-solid fa-user-plus"></i><span>Recruit</span></button>
+  <button class="nav-btn" data-tab="news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i><span>News</span></button>
+  <button class="nav-btn" data-tab="staff" id="nav-staff" onclick="switchTab('staff')"><i class="fa-solid fa-user-shield"></i><span>Staff</span></button>
+</nav>
+
+<div class="shell">
+
+  <!-- OVERVIEW -->
+  <div class="tab-page active" id="page-home">
+    <div class="mgr-hero">
+      <div class="mh-main">
+        <div class="mh-k">Control Manager</div>
+        <div class="mh-t">Halo, <b id="mgr-name">manager</b></div>
+      </div>
+      <div class="mh-stats">
+        <div class="mh-s"><span id="ov-roster">0</span><i>Players</i></div>
+        <div class="mh-s"><span id="ov-matches">0</span><i>Matches</i></div>
+        <div class="mh-s"><span id="ov-news">0</span><i>News</i></div>
+        <div class="mh-s"><span id="ov-staff">0</span><i>Staff</i></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">Recent Activity</div></div>
+      <div id="activity-log" style="display:flex;flex-direction:column;gap:10px;font-size:.88rem;color:var(--dim)"></div>
+    </div>
+  </div>
+
+  <!-- ROSTER -->
+  <div class="tab-page" id="page-roster">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">Tambah / Edit Player</div></div>
+      <div class="fgrid">
+        <div class="field"><label>Nama / IGN</label><input id="f-name" placeholder="ReaperAce"></div>
+        <div class="field"><label>Role</label>
+          <select id="f-role">
+            <option>Duelist / IGL</option><option>Support</option><option>Controller</option><option>Initiator</option><option>Sentinel / Analyst</option>
+          </select>
+        </div>
+        <div class="field"><label>Status</label>
+          <select id="f-status"><option value="active">Active</option><option value="captain">Captain</option><option value="pending">Pending</option><option value="banned">Banned</option></select>
+        </div>
+        <div class="field"><label>KDA</label><input id="f-kda" type="number" step="0.1" placeholder="3.5"></div>
+        <div class="field"><label>Win Rate (%)</label><input id="f-wr" type="number" placeholder="70"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn3d" onclick="addOrUpdatePlayer()"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+        <button class="btn3d ghost" onclick="resetPlayerForm()">Reset</button>
+        <span id="edit-hint" style="align-self:center;color:var(--mut);font-size:12px"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-users"></i></div><div class="card-title">Roster Management</div></div>
+      <div style="overflow-x:auto">
+        <table class="dash-table">
+          <thead><tr><th>Player</th><th>Role</th><th>Status</th><th>KDA</th><th>WR</th><th>Aksi</th></tr></thead>
+          <tbody id="roster-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="tab-page" id="page-schedule">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-calendar-plus"></i></div><div class="card-title">Tambah Match</div></div>
+      <div class="fgrid">
+        <div class="field"><label>Tanggal</label><input id="s-date" type="date"></div>
+        <div class="field"><label>Lawan</label><input id="s-opp" placeholder="Iron Vanguard"></div>
+        <div class="field"><label>Turnamen</label><input id="s-tour" placeholder="CoreRunner Semi-Pro League"></div>
+        <div class="field"><label>Status</label>
+          <select id="s-status"><option value="upcoming">Upcoming</option><option value="win">Win</option><option value="lose">Lose</option></select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn3d" onclick="addMatch()"><i class="fa-solid fa-plus"></i> Tambah Match</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-calendar"></i></div><div class="card-title">Match Schedule</div></div>
+      <div style="overflow-x:auto">
+        <table class="dash-table">
+          <thead><tr><th>Tanggal</th><th>Lawan</th><th>Turnamen</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIVISIONS -->
+  <div class="tab-page" id="page-divisions">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-gamepad"></i></div><div class="card-title">Tambah Divisi</div></div>
+      <div class="fgrid">
+        <div class="field"><label>Game</label><input id="d-game" placeholder="CoreRunner"></div>
+        <div class="field"><label>Rank / Tier</label><input id="d-rank" placeholder="Semi-Pro League"></div>
+        <div class="field"><label>Deskripsi</label><input id="d-desc" placeholder="Divisi utama TCR ESPORT."></div>
+        <div class="field"><label>Members</label><input id="d-members" type="number" placeholder="5"></div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn3d" onclick="addDivision()"><i class="fa-solid fa-plus"></i> Tambah Divisi</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-layer-group"></i></div><div class="card-title">Divisions</div></div>
+      <div style="overflow-x:auto">
+        <table class="dash-table">
+          <thead><tr><th>Game</th><th>Rank</th><th>Desc</th><th>Members</th><th>Aksi</th></tr></thead>
+          <tbody id="division-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECRUITMENT -->
+  <div class="tab-page" id="page-recruit">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">Tambah Recruitment</div></div>
+      <div class="fgrid">
+        <div class="field"><label>Posisi</label><input id="r-title" placeholder="Entry Fragger"></div>
+        <div class="field"><label>Role / Divisi</label><input id="r-role" placeholder="CoreRunner · Duelist"></div>
+        <div class="field"><label>Status</label>
+          <select id="r-status"><option value="open">Open</option><option value="closed">Closed</option></select>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <button class="btn3d" onclick="addRecruit()"><i class="fa-solid fa-plus"></i> Tambah Recruitment</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bullhorn"></i></div><div class="card-title">Open Recruitment</div></div>
+      <div style="overflow-x:auto">
+        <table class="dash-table">
+          <thead><tr><th>Title</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody id="recruit-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWS -->
+  <div class="tab-page" id="page-news">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-pen-to-square"></i></div><div class="card-title">Publish News</div></div>
+      <div class="fgrid">
+        <div class="field"><label>Kategori</label>
+          <select id="n-cat"><option>Rekrutmen</option><option>Turnamen</option><option>Sponsor</option><option>Pengumuman</option><option>Umum</option></select>
+        </div>
+        <div class="field"><label>Judul</label><input id="n-title" placeholder="Phantom Resmi Bergabung"></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label>Isi</label><textarea id="n-body" placeholder="Tulis isi berita..."></textarea></div>
+      <div style="margin-top:14px">
+        <button class="btn3d" onclick="addNews()"><i class="fa-solid fa-paper-plane"></i> Publish</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-newspaper"></i></div><div class="card-title">Published News</div></div>
+      <div id="news-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </div>
+
+  <!-- STAFF MANAGEMENT -->
+  <div class="tab-page" id="page-staff">
+    <div id="staff-guard" style="display:none">
+      <div class="card">
+        <div class="card-head"><div class="card-ic"><i class="fa-solid fa-lock"></i></div><div class="card-title">Owner Only</div></div>
+        <p style="color:var(--dim);font-size:.95rem">
+          Halaman ini hanya bisa diakses oleh <b style="color:var(--fire2)">Owner</b>.
+          Manager tidak diizinkan membuat atau memanage akun staff.
+        </p>
+      </div>
+    </div>
+
+    <div id="staff-content">
+      <div class="card">
+        <div class="card-head"><div class="card-ic"><i class="fa-solid fa-user-plus"></i></div><div class="card-title">Buat Akun Staff</div></div>
+        <div class="fgrid">
+          <div class="field"><label>Username</label><input id="st-username" placeholder="manager01"></div>
+          <div class="field"><label>Password</label><input id="st-password" type="text" placeholder="password123"></div>
+          <div class="field"><label>Role</label>
+            <select id="st-role">
+              <option value="manager">Manager</option>
+              <option value="player">Player</option>
+            </select>
+          </div>
+          <div class="field"><label>Email (wajib untuk OTP)</label><input id="st-email" type="email" placeholder="manager@tcresport.gg"></div>
+          <div class="field" id="st-otp-field" style="display:none"><label>Kode Verifikasi (6 digit)</label><input id="st-otp" type="text" inputmode="numeric" maxlength="6" placeholder="123456"></div>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn3d" id="st-send-btn" onclick="sendStaffOTP()"><i class="fa-solid fa-paper-plane"></i> Kirim Kode Verifikasi</button>
+          <button class="btn3d" id="st-create-btn" onclick="createStaff()" style="display:none"><i class="fa-solid fa-user-shield"></i> Verifikasi &amp; Buat Akun</button>
+          <span id="st-status" style="color:var(--mut);font-size:12px"></span>
+        </div>
+        <p style="color:var(--mut);font-size:12px;margin-top:10px">
+          <i class="fa-solid fa-circle-info"></i> Akun Manager/Owner hanya bisa dibuat di sini oleh Owner. Kode OTP dikirim ke email staff.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-ic"><i class="fa-solid fa-users-gear"></i></div><div class="card-title">Daftar Akun Staff</div></div>
+        <div style="overflow-x:auto">
+          <table class="dash-table">
+            <thead><tr><th>Username</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+            <tbody id="staff-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+/* ============================================================
+   EMAILJS CONFIG
+   ============================================================ */
+const EMAILJS_SERVICE_ID  = "service_r8kbcuw";
+const EMAILJS_TEMPLATE_ID = "template_65180n8";
+const EMAILJS_PUBLIC_KEY  = "FVFksqQeU_n31qi0l";
+if(window.emailjs) emailjs.init(EMAILJS_PUBLIC_KEY);
+
+/* ============================================================
+   GUARD — hanya manager & owner
+   ============================================================ */
+const session = localStorage.getItem("tcr_session");
+const role = localStorage.getItem("tcr_role") || "guest";
+if(!session || role === "guest"){
+  location.href = "login.html";
+} else if(role !== "manager" && role !== "owner"){
+  location.href = "dashboard.html";
+}
+
+/* AUTO-CLEANUP: Hapus entri role "owner" dari tcr_users_v2 */
+(function cleanOwnerFromUsers(){
+  try {
+    const users = JSON.parse(localStorage.getItem("tcr_users_v2") || "{}");
+    let changed = false;
+    for (const name in users) {
+      if (users[name].role === "owner") {
+        delete users[name];
+        changed = true;
+      }
+    }
+    if (changed) localStorage.setItem("tcr_users_v2", JSON.stringify(users));
+  } catch(e){}
+})();
+
+/* Topbar info */
+document.getElementById("tb-avatar").textContent = (session||"M").charAt(0).toUpperCase();
+document.getElementById("avatar-uname").textContent = "@" + (session||"manager").toLowerCase();
+document.getElementById("mgr-name").textContent = (session||"manager").toLowerCase();
+
+const roleBadge = document.getElementById("role-badge");
+if(role === "owner"){
+  roleBadge.innerHTML = `<i class="fa-solid fa-crown"></i><span>OWNER</span>`;
+} else {
+  roleBadge.innerHTML = `<i class="fa-solid fa-user-shield"></i><span>MANAGER</span>`;
+}
+
+/* Tab Staff hanya Owner */
+if(role !== "owner"){
+  document.getElementById("nav-staff").style.display = "none";
+}
+
+/* ============================================================
+   DB
+   ============================================================ */
+const DB = {
+  keys:{
+    roster:"tcr_roster", schedule:"tcr_schedule", divisions:"tcr_divisions",
+    recruitment:"tcr_recruitment", news:"tcr_news", activity:"tcr_activity",
+    users:"tcr_users_v2"
+  },
+  defaults:{
+    roster:[
+      { id:"p1", name:"ReaperAce", role:"Duelist / IGL", status:"captain", kda:4.2, wr:74 },
+      { id:"p2", name:"CrimsonRyu", role:"Support", status:"active", kda:3.8, wr:71 },
+      { id:"p3", name:"ShadowFang", role:"Controller", status:"active", kda:3.5, wr:69 },
+      { id:"p4", name:"BladeZero", role:"Initiator", status:"active", kda:3.9, wr:72 },
+      { id:"p5", name:"Phantom", role:"Sentinel / Analyst", status:"active", kda:3.1, wr:68 }
+    ],
+    schedule:[
+      { id:"m1", date:"2026-10-24", opp:"Iron Vanguard", tour:"CoreRunner Semi-Pro League", status:"upcoming" },
+      { id:"m2", date:"2026-10-31", opp:"Solar Clan", tour:"Regional Playoff", status:"upcoming" },
+      { id:"m3", date:"2026-10-18", opp:"Nightfall", tour:"Semi-Pro League", status:"win" },
+      { id:"m4", date:"2026-10-11", opp:"Solar Clan", tour:"Semi-Pro League", status:"lose" }
+    ],
+    divisions:[
+      { id:"d1", game:"CoreRunner", rank:"Semi-Pro League", desc:"Divisi utama TCR ESPORT.", members:5 },
+      { id:"d2", game:"Valorant", rank:"Regional Scrim", desc:"Divisi ekspansi FPS taktis.", members:4 },
+      { id:"d3", game:"MLBB", rank:"Amateur Circuit", desc:"Divisi MOBA mobile.", members:5 }
+    ],
+    recruitment:[
+      { id:"r1", title:"Entry Fragger", role:"CoreRunner · Duelist", status:"open" },
+      { id:"r2", title:"Support / Utility", role:"CoreRunner · Support", status:"open" },
+      { id:"r3", title:"Content Creator", role:"Media · Video Editor", status:"closed" },
+      { id:"r4", title:"Analyst", role:"Esports · Strategy", status:"open" }
+    ],
+    news:[
+      { id:"n1", cat:"Rekrutmen", title:"Phantom Resmi Bergabung", body:"TCR ESPORT menyambut Phantom sebagai Sentinel sekaligus analis strategi untuk musim baru.", ts: Date.now()-86400000*3 },
+      { id:"n2", cat:"Turnamen", title:"Lolos ke Babak Playoff", body:"Kemenangan 3–1 atas Nightfall membawa TCR ESPORT ke babak playoff regional CoreRunner.", ts: Date.now()-86400000*6 },
+      { id:"n3", cat:"Sponsor", title:"Kolaborasi Baru", body:"Kerja sama baru dengan partner perangkat gaming lokal untuk musim 2026.", ts: Date.now()-86400000*10 }
+    ]
+  },
+  load(k, d){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } },
+  save(k, v){ localStorage.setItem(k, JSON.stringify(v)); },
+  log(text){
+    const arr = this.load(this.keys.activity, []);
+    arr.unshift({ text, ts: Date.now(), by: session });
+    this.save(this.keys.activity, arr.slice(0,15));
+  }
+};
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+let editingPlayerId = null;
+
+function renderRoster(){
+  const list = DB.load(DB.keys.roster, DB.defaults.roster);
+  document.getElementById("roster-body").innerHTML = list.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.role}</td>
+      <td><span class="pill ${p.status}">${p.status}</span></td>
+      <td>${p.kda||"-"}</td>
+      <td>${p.wr||"-"}%</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn3d sm ghost" onclick="editPlayer('${p.id}')"><i class="fa-solid fa-pen"></i></button>
+        <button class="btn3d sm danger" onclick="deletePlayer('${p.id}')"><i class="fa-solid fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join("");
+  document.getElementById("ov-roster").textContent = list.length;
+}
+
+function renderSchedule(){
+  const list = DB.load(DB.keys.schedule, DB.defaults.schedule);
+  document.getElementById("schedule-body").innerHTML = list.map(m => `
+    <tr>
+      <td>${m.date}</td>
+      <td>${m.opp}</td>
+      <td>${m.tour}</td>
+      <td><span class="pill ${m.status}">${m.status}</span></td>
+      <td><button class="btn3d sm danger" onclick="deleteMatch('${m.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>
+  `).join("");
+  document.getElementById("ov-matches").textContent = list.length;
+}
+
+function renderDivisions(){
+  const list = DB.load(DB.keys.divisions, DB.defaults.divisions);
+  document.getElementById("division-body").innerHTML = list.map(d => `
+    <tr>
+      <td><strong>${d.game}</strong></td>
+      <td>${d.rank}</td>
+      <td>${d.desc}</td>
+      <td>${d.members||0}</td>
+      <td><button class="btn3d sm danger" onclick="deleteDivision('${d.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>
+  `).join("");
+}
+
+function renderRecruit(){
+  const list = DB.load(DB.keys.recruitment, DB.defaults.recruitment);
+  document.getElementById("recruit-body").innerHTML = list.map(r => `
+    <tr>
+      <td><strong>${r.title}</strong></td>
+      <td>${r.role}</td>
+      <td><span class="pill ${r.status}">${r.status}</span></td>
+      <td><button class="btn3d sm danger" onclick="deleteRecruit('${r.id}')"><i class="fa-solid fa-trash"></i></button></td>
+    </tr>
+  `).join("");
+}
+
+function renderNews(){
+  const list = DB.load(DB.keys.news, DB.defaults.news);
+  document.getElementById("news-list").innerHTML = list.map(n => `
+    <div style="padding:16px;background:var(--ink);border:1px solid var(--ln);border-left:3px solid var(--fire);border-radius:6px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">
+        <div style="font:700 10px var(--head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ice)">${n.cat||"Umum"}</div>
+        <button class="btn3d sm danger" onclick="deleteNews('${n.id}')"><i class="fa-solid fa-trash"></i></button>
+      </div>
+      <div style="font:700 15px var(--head);color:var(--fire2);margin-bottom:6px">${n.title}</div>
+      <p style="color:var(--dim);font-size:.9rem">${n.body}</p>
+    </div>
+  `).join("");
+  document.getElementById("ov-news").textContent = list.length;
+}
+
+function renderActivity(){
+  const list = DB.load(DB.keys.activity, []);
+  const wrap = document.getElementById("activity-log");
+  if(!list.length){ wrap.innerHTML = '<span style="color:var(--mut)">Belum ada aktivitas.</span>'; return; }
+  wrap.innerHTML = list.map(a => {
+    const d = new Date(a.ts);
+    return `<div style="padding:10px 12px;background:var(--ink);border:1px solid var(--ln);border-left:2px solid var(--fire);border-radius:6px;display:flex;justify-content:space-between;gap:12px">
+      <span>${a.text}</span>
+      <span style="color:var(--mut);font-size:11px;white-space:nowrap">${d.toLocaleString()}</span>
+    </div>`;
+  }).join("");
+}
+
+function renderStaff(){
+  if(role !== "owner"){
+    document.getElementById("staff-guard").style.display = "block";
+    document.getElementById("staff-content").style.display = "none";
+    return;
+  }
+  document.getElementById("staff-guard").style.display = "none";
+  document.getElementById("staff-content").style.display = "block";
+
+  const users = DB.load(DB.keys.users, {});
+  /* FILTER: sembunyikan akun ber-role owner dari tabel Staff */
+  const entries = Object.entries(users).filter(([name, u]) => u.role !== "owner");
+  const body = document.getElementById("staff-body");
+  document.getElementById("ov-staff").textContent = entries.length;
+  document.getElementById("ov-users-count").textContent = entries.length;
+
+  if(!entries.length){
+    body.innerHTML = '<tr><td colspan="4" style="color:var(--mut);text-align:center;padding:20px">Belum ada akun.</td></tr>';
+    return;
+  }
+  body.innerHTML = entries.map(([name, u]) => `
+    <tr>
+      <td><strong>${name}</strong></td>
+      <td><span class="pill ${u.role === 'manager' ? 'active' : 'upcoming'}">${u.role||"player"}</span></td>
+      <td>${u.banned ? '<span class="pill banned">Banned</span>' : '<span class="pill active">Active</span>'}</td>
+      <td style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn3d sm ${u.banned ? 'ok' : 'danger'}" onclick="toggleBan('${name}')">
+          <i class="fa-solid ${u.banned ? 'fa-unlock' : 'fa-ban'}"></i> ${u.banned ? 'Unban' : 'Ban'}
+        </button>
+        <button class="btn3d sm ghost" onclick="deleteStaff('${name}')"><i class="fa-solid fa-trash"></i></button>
+      </td>
+    </tr>
+  `).join("");
+}
+
+/* ============================================================
+   CRUD ROSTER
+   ============================================================ */
+function addOrUpdatePlayer(){
+  const name = document.getElementById("f-name").value.trim();
+  const role_ = document.getElementById("f-role").value;
+  const status = document.getElementById("f-status").value;
+  const kda = parseFloat(document.getElementById("f-kda").value) || 0;
+  const wr = parseInt(document.getElementById("f-wr").value) || 0;
+  if(!name){ toast("Nama player wajib diisi", "error"); return; }
+
+  const roster = DB.load(DB.keys.roster, DB.defaults.roster);
+  if(editingPlayerId){
+    const p = roster.find(x=>x.id===editingPlayerId);
+    if(p){ p.name=name; p.role=role_; p.status=status; p.kda=kda; p.wr=wr; }
+    DB.log(`Edit player: ${name}`);
+    toast("Player diperbarui ✓", "success");
+    editingPlayerId = null;
+  } else {
+    roster.push({ id:"p"+Date.now(), name, role:role_, status, kda, wr });
+    DB.log(`Tambah player: ${name}`);
+    toast("Player ditambahkan ✓", "success");
+  }
+  DB.save(DB.keys.roster, roster);
+  resetPlayerForm();
+  renderRoster();
+}
+function editPlayer(id){
+  const p = DB.load(DB.keys.roster, DB.defaults.roster).find(x=>x.id===id);
+  if(!p) return;
+  editingPlayerId = id;
+  document.getElementById("f-name").value = p.name;
+  document.getElementById("f-role").value = p.role;
+  document.getElementById("f-status").value = p.status;
+  document.getElementById("f-kda").value = p.kda;
+  document.getElementById("f-wr").value = p.wr;
+  document.getElementById("edit-hint").textContent = "Mode edit: " + p.name;
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function resetPlayerForm(){
+  document.getElementById("f-name").value = "";
+  document.getElementById("f-kda").value = "";
+  document.getElementById("f-wr").value = "";
+  document.getElementById("edit-hint").textContent = "";
+  editingPlayerId = null;
+}
+function deletePlayer(id){
+  if(!confirm("Hapus player ini?")) return;
+  const roster = DB.load(DB.keys.roster, DB.defaults.roster);
+  const p = roster.find(x=>x.id===id);
+  DB.save(DB.keys.roster, roster.filter(x=>x.id!==id));
+  DB.log(`Hapus player: ${p?.name||id}`);
+  toast("Player dihapus", "info");
+  renderRoster();
+}
+
+/* ============================================================
+   CRUD SCHEDULE
+   ============================================================ */
+function addMatch(){
+  const date = document.getElementById("s-date").value;
+  const opp = document.getElementById("s-opp").value.trim();
+  const tour = document.getElementById("s-tour").value.trim();
+  const status = document.getElementById("s-status").value;
+  if(!date || !opp || !tour){ toast("Lengkapi data match", "error"); return; }
+  const list = DB.load(DB.keys.schedule, DB.defaults.schedule);
+  list.push({ id:"m"+Date.now(), date, opp, tour, status });
+  DB.save(DB.keys.schedule, list);
+  DB.log(`Tambah match: ${opp}`);
+  toast("Match ditambahkan ✓", "success");
+  document.getElementById("s-date").value="";
+  document.getElementById("s-opp").value="";
+  document.getElementById("s-tour").value="";
+  renderSchedule();
+}
+function deleteMatch(id){
+  const list = DB.load(DB.keys.schedule, DB.defaults.schedule);
+  const m = list.find(x=>x.id===id);
+  DB.save(DB.keys.schedule, list.filter(x=>x.id!==id));
+  DB.log(`Hapus match: ${m?.opp||id}`);
+  toast("Match dihapus", "info");
+  renderSchedule();
+}
+
+/* ============================================================
+   CRUD DIVISIONS
+   ============================================================ */
+function addDivision(){
+  const game = document.getElementById("d-game").value.trim();
+  const rank = document.getElementById("d-rank").value.trim();
+  const desc = document.getElementById("d-desc").value.trim();
+  const members = parseInt(document.getElementById("d-members").value) || 0;
+  if(!game || !rank){ toast("Game & rank wajib diisi", "error"); return; }
+  const list = DB.load(DB.keys.divisions, DB.defaults.divisions);
+  list.push({ id:"d"+Date.now(), game, rank, desc, members });
+  DB.save(DB.keys.divisions, list);
+  DB.log(`Tambah divisi: ${game}`);
+  toast("Divisi ditambahkan ✓", "success");
+  document.getElementById("d-game").value="";
+  document.getElementById("d-rank").value="";
+  document.getElementById("d-desc").value="";
+  document.getElementById("d-members").value="";
+  renderDivisions();
+}
+function deleteDivision(id){
+  const list = DB.load(DB.keys.divisions, DB.defaults.divisions);
+  DB.save(DB.keys.divisions, list.filter(x=>x.id!==id));
+  DB.log(`Hapus divisi`);
+  toast("Divisi dihapus", "info");
+  renderDivisions();
+}
+
+/* ============================================================
+   CRUD RECRUITMENT
+   ============================================================ */
+function addRecruit(){
+  const title = document.getElementById("r-title").value.trim();
+  const role_ = document.getElementById("r-role").value.trim();
+  const status = document.getElementById("r-status").value;
+  if(!title || !role_){ toast("Title & role wajib diisi", "error"); return; }
+  const list = DB.load(DB.keys.recruitment, DB.defaults.recruitment);
+  list.push({ id:"r"+Date.now(), title, role:role_, status });
+  DB.save(DB.keys.recruitment, list);
+  DB.log(`Tambah recruitment: ${title}`);
+  toast("Recruitment ditambahkan ✓", "success");
+  document.getElementById("r-title").value="";
+  document.getElementById("r-role").value="";
+  renderRecruit();
+}
+function deleteRecruit(id){
+  const list = DB.load(DB.keys.recruitment, DB.defaults.recruitment);
+  DB.save(DB.keys.recruitment, list.filter(x=>x.id!==id));
+  DB.log(`Hapus recruitment`);
+  toast("Recruitment dihapus", "info");
+  renderRecruit();
+}
+
+/* ============================================================
+   CRUD NEWS
+   ============================================================ */
+function addNews(){
+  const cat = document.getElementById("n-cat").value;
+  const title = document.getElementById("n-title").value.trim();
+  const body = document.getElementById("n-body").value.trim();
+  if(!title || !body){ toast("Judul dan isi wajib diisi", "error"); return; }
+  const list = DB.load(DB.keys.news, DB.defaults.news);
+  list.unshift({ id:"n"+Date.now(), cat, title, body, ts: Date.now() });
+  DB.save(DB.keys.news, list);
+  DB.log(`Publish berita: ${title}`);
+  toast("Berita dipublikasikan ✓", "success");
+  document.getElementById("n-title").value="";
+  document.getElementById("n-body").value="";
+  renderNews();
+}
+function deleteNews(id){
+  const list = DB.load(DB.keys.news, DB.defaults.news);
+  const n = list.find(x=>x.id===id);
+  DB.save(DB.keys.news, list.filter(x=>x.id!==id));
+  DB.log(`Hapus berita: ${n?.title||id}`);
+  toast("Berita dihapus", "info");
+  renderNews();
+}
+
+/* ============================================================
+   STAFF MANAGEMENT — Dengan Verifikasi Email OTP
+   ============================================================ */
+let pendingStaff = null;
+
+function generateOTP(){
+  return Math.floor(100000 + Math.random()*900000).toString();
+}
+
+function sendStaffOTP(){
+  if(role !== "owner"){ toast("Hanya Owner", "error"); return; }
+  const username = document.getElementById("st-username").value.trim();
+  const password = document.getElementById("st-password").value;
+  const stRole = document.getElementById("st-role").value;
+  const email = document.getElementById("st-email").value.trim();
+  const status = document.getElementById("st-status");
+
+  if(!username || !password){ toast("Username & password wajib diisi", "error"); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ toast("Email tidak valid", "error"); return; }
+
+  const users = DB.load(DB.keys.users, {});
+  if(users[username]){ toast("Username sudah ada", "error"); return; }
+  if(username.toLowerCase() === "owner"){ toast("Username 'owner' sudah dipakai Owner", "error"); return; }
+
+  const otp = generateOTP();
+  pendingStaff = { username, password, role: stRole, email, otp, expiresAt: Date.now() + 5*60*1000 };
+
+  const sendBtn = document.getElementById("st-send-btn");
+  sendBtn.disabled = true;
+  status.textContent = "Mengirim kode ke " + email + "...";
+  status.style.color = "var(--mut)";
+
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+    to_email: email,
+    otp_code: otp,
+    username: username,
+    reply_to: email
+  }).then(()=>{
+    status.style.color = "#43f0a0";
+    status.textContent = "✓ Kode terkirim ke " + email;
+    document.getElementById("st-otp-field").style.display = "flex";
+    document.getElementById("st-otp").value = "";
+    document.getElementById("st-create-btn").style.display = "inline-flex";
+    document.getElementById("st-send-btn").style.display = "none";
+    toast("Kode verifikasi terkirim ke email", "success");
+    document.getElementById("st-otp").focus();
+  }).catch(err=>{
+    sendBtn.disabled = false;
+    status.style.color = "#ff3d55";
+    status.textContent = "Gagal kirim: " + (err.text || err.message || "error");
+    toast("Gagal mengirim kode", "error");
+  });
+}
+
+function createStaff(){
+  if(role !== "owner"){ toast("Hanya Owner", "error"); return; }
+  if(!pendingStaff){ toast("Kirim kode verifikasi dulu", "error"); return; }
+
+  const otpInput = document.getElementById("st-otp").value.trim();
+  const status = document.getElementById("st-status");
+  if(!otpInput || otpInput.length !== 6){ toast("Masukkan kode 6 digit", "error"); return; }
+
+  if(Date.now() > pendingStaff.expiresAt){
+    status.style.color = "#ff3d55";
+    status.textContent = "Kode kedaluwarsa. Klik Kirim Ulang.";
+    toast("Kode kedaluwarsa", "error");
+    document.getElementById("st-send-btn").style.display = "inline-flex";
+    document.getElementById("st-send-btn").disabled = false;
+    document.getElementById("st-create-btn").style.display = "none";
+    return;
+  }
+  if(otpInput !== pendingStaff.otp){
+    status.style.color = "#ff3d55";
+    status.textContent = "Kode salah.";
+    toast("Kode verifikasi salah", "error");
+    return;
+  }
+
+  const users = DB.load(DB.keys.users, {});
+  if(users[pendingStaff.username]){ toast("Username sudah ada", "error"); return; }
+
+  users[pendingStaff.username] = {
+    password: pendingStaff.password,
+    role: pendingStaff.role,
+    email: pendingStaff.email,
+    banned: false,
+    emailVerified: true,
+    createdAt: Date.now()
+  };
+  DB.save(DB.keys.users, users);
+  DB.log(`Owner buat akun ${pendingStaff.role}: ${pendingStaff.username}`);
+  toast(`Akun ${pendingStaff.role.toUpperCase()} dibuat & terverifikasi ✓`, "success");
+
+  /* Reset form */
+  pendingStaff = null;
+  document.getElementById("st-username").value="";
+  document.getElementById("st-password").value="";
+  document.getElementById("st-email").value="";
+  document.getElementById("st-otp").value="";
+  document.getElementById("st-otp-field").style.display = "none";
+  document.getElementById("st-send-btn").style.display = "inline-flex";
+  document.getElementById("st-send-btn").disabled = false;
+  document.getElementById("st-create-btn").style.display = "none";
+  status.textContent = "";
+  status.style.color = "";
+
+  renderStaff();
+}
+
+function toggleBan(username){
+  if(role !== "owner"){ toast("Hanya Owner", "error"); return; }
+  const users = DB.load(DB.keys.users, {});
+  const u = users[username];
+  if(!u) return;
+  if(u.role === "owner"){ toast("Owner tidak bisa dibanned", "error"); return; }
+  u.banned = !u.banned;
+  DB.save(DB.keys.users, users);
+  DB.log(`${u.banned ? "Ban" : "Unban"} akun: ${username}`);
+  toast(`${username} ${u.banned ? "dibanned" : "di-unban"}`, u.banned ? "info" : "success");
+  renderStaff();
+}
+function deleteStaff(username){
+  if(role !== "owner"){ toast("Hanya Owner", "error"); return; }
+  const users = DB.load(DB.keys.users, {});
+  if(!users[username]) return;
+  if(users[username].role === "owner"){ toast("Owner tidak bisa dihapus", "error"); return; }
+  if(!confirm(`Hapus akun ${username}?`)) return;
+  delete users[username];
+  DB.save(DB.keys.users, users);
+  DB.log(`Hapus akun: ${username}`);
+  toast("Akun dihapus", "info");
+  renderStaff();
+}
+
+/* ============================================================
+   TOAST & TABS
+   ============================================================ */
+function toast(msg, type){
+  const wrap = document.getElementById("toast-wrap");
+  const el = document.createElement("div");
+  el.className = "toast " + (type||"");
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(()=>{ el.style.opacity="0"; setTimeout(()=>el.remove(), 300); }, 2600);
+}
+function switchTab(name){
+  document.querySelectorAll(".tab-page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(name === "staff") renderStaff();
+}
+function toggleAvatarMenu(){ document.getElementById("avatar-menu").classList.toggle("active"); }
+document.addEventListener("click",(e)=>{
+  const m=document.getElementById("avatar-menu"), a=document.getElementById("tb-avatar");
+  if(m.classList.contains("active") && !m.contains(e.target) && !a.contains(e.target)) m.classList.remove("active");
+});
+function logout(){
+  ["tcr_session","tcr_role","tcr_login_type","tcr_google_email","tcr_google_picture","tcr_google_sub"].forEach(k=>localStorage.removeItem(k));
+  location.href = "index.html";
+}
+
+/* INIT */
+renderRoster();
+renderSchedule();
+renderDivisions();
+renderRecruit();
+renderNews();
+renderActivity();
+if(role === "owner") renderStaff();
+</script>
+</body>
+</html>

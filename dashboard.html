@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0303">
+<title>TCR ESPORT — Player Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+<style>
+:root{
+  --bg:#0a0303;--ink:#070202;--s1:#140606;--s2:#1c0909;--s3:#2a1010;
+  --ln:rgba(230,25,46,.10);--ln2:rgba(230,25,46,.24);
+  --tx:#fff5ee;--dim:#c2a89e;--mut:#8a6f68;
+  --fire:#f5b915;--fire2:#ffd84d;--ice:#ff4055;--ok:#43f0a0;--warn:#ffb300;--err:#ff3d55;
+  --head:'Chakra Petch',Inter,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{min-height:100svh;color:var(--tx);font-size:14px;line-height:1.45;overflow-x:hidden;padding-bottom:calc(96px + env(safe-area-inset-bottom));background:radial-gradient(40rem 24rem at 100% -5%,rgba(230,25,46,.12),transparent 60%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+.topbar{position:sticky;top:0;z-index:300;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));background:rgba(10,3,3,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln2)}
+.tb-left,.tb-right{display:flex;align-items:center;gap:10px;min-width:0}
+.tb-logo{width:38px;height:38px;overflow:hidden;flex:none;background:var(--s2);border:1px solid var(--fire);border-radius:8px}
+.tb-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.tb-brand{font:700 15px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;font-style:italic}
+.tb-brand span{color:var(--fire)}
+.tb-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;background:var(--s1);border:1px solid var(--ln2);font:600 11.5px var(--head);white-space:nowrap;border-radius:6px}
+.tb-pill i{color:var(--fire)}
+.tb-avatar{width:36px;height:36px;background:var(--fire);color:#1a0602;font-weight:800;display:grid;place-items:center;flex:none;border-radius:8px;overflow:hidden}
+.avatar-menu{position:fixed;top:60px;right:14px;z-index:400;display:none;min-width:210px;padding:6px;background:var(--s2);border:1px solid var(--ln2);border-top:2px solid var(--fire);border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.avatar-menu.active{display:block}
+.avatar-menu>div{padding:8px 12px;font-size:12px;color:var(--mut)}
+.avatar-menu button{width:100%;display:flex;gap:10px;align-items:center;padding:10px 12px;font-size:13px;font-weight:600;text-align:left;border-radius:6px}
+.avatar-menu button:hover{background:var(--s3)}
+.avatar-menu .danger{color:var(--err)}
+
+.shell{width:min(100%,1180px);margin:0 auto;padding:18px 14px}
+.tab-page{display:none}.tab-page.active{display:block}
+.nav{position:fixed;z-index:250;left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;background:rgba(10,3,3,.96);border:1px solid var(--ln2);border-top:2px solid var(--fire);border-radius:8px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 4px 9px;font:600 9.5px var(--head);text-transform:uppercase;color:var(--mut)}
+.nav-btn i{font-size:17px}
+.nav-btn.active{color:var(--fire)}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent 40%),var(--s1);border:1px solid var(--ln2);border-left:3px solid var(--fire);padding:20px;margin-bottom:16px;border-radius:6px}
+.card-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--ln)}
+.card-ic{width:34px;height:34px;display:grid;place-items:center;background:rgba(230,25,46,.14);color:var(--fire);font-size:14px;flex:none;border-radius:8px;border:1px solid var(--fire)}
+.card-title{font:700 15px/1.1 var(--head);letter-spacing:.1em;text-transform:uppercase}
+.home-hero{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px;padding:20px;border:1px solid var(--ln2);border-left:4px solid var(--fire);background:linear-gradient(100deg,rgba(230,25,46,.18),transparent 60%),var(--s1);border-radius:6px}
+.hh-k{font:600 11px var(--head);letter-spacing:.2em;text-transform:uppercase;color:var(--fire)}
+.hh-t{margin-top:6px;font:700 clamp(20px,3vw,30px)/1.1 var(--head);text-transform:uppercase;font-style:italic}
+.hh-t b{color:var(--ice)}
+.hh-stats{display:flex;gap:24px}
+.hh-s span{display:block;font:700 24px/1 var(--head);color:var(--fire2)}
+.hh-s i{font-style:normal;font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.dash-table{width:100%;border-collapse:collapse;font-size:.88rem}
+.dash-table th{text-align:left;color:var(--mut);font-size:.7rem;letter-spacing:1.2px;text-transform:uppercase;padding:10px;border-bottom:1px solid var(--ln2);font-family:var(--head);font-weight:700}
+.dash-table td{padding:12px 10px;border-bottom:1px solid var(--ln);font-size:.92rem}
+.pill{display:inline-block;padding:4px 10px;border-radius:6px;font-size:.68rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;font-family:var(--head)}
+.pill.active{background:rgba(67,240,160,.15);color:var(--ok);border:1px solid rgba(67,240,160,.4)}
+.pill.captain{background:rgba(245,185,21,.18);color:var(--fire2);border:1px solid var(--fire)}
+.pill.upcoming{background:rgba(255,64,85,.15);color:var(--ice);border:1px solid var(--ice)}
+.pill.win{background:rgba(67,240,160,.15);color:var(--ok);border:1px solid rgba(67,240,160,.4)}
+.pill.lose{background:rgba(138,111,104,.15);color:var(--mut);border:1px solid var(--mut)}
+
+.btn3d{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:40px;padding:0 18px;border-radius:8px;background:var(--fire);color:#1a0602;font:700 12px var(--head);text-transform:uppercase;letter-spacing:.08em;box-shadow:0 5px 0 #a37a00;cursor:pointer}
+.btn3d:active{transform:translateY(4px);box-shadow:0 1px 0 #a37a00}
+.btn3d.ghost{background:var(--s2);color:var(--tx);box-shadow:0 5px 0 #050403}
+.btn3d.danger{background:var(--err);color:#fff;box-shadow:0 5px 0 #7a0a10}
+
+@media(min-width:900px){
+  body{padding:0 0 40px 0}
+  .nav{left:0;right:0;top:61px;bottom:auto;height:48px;border:0;border-bottom:1px solid var(--ln2);border-radius:0}
+  .nav-btn{flex-direction:row;gap:9px;min-height:48px;padding:0 20px;font-size:12px}
+  .shell{padding-top:78px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-left">
+    <div class="tb-logo"><img src="assets/emblem.png" alt="TCR"></div>
+    <div class="tb-brand">TCR<span> ESPORT</span></div>
+    <div class="tb-pill" id="role-pill"><i class="fa-solid fa-user"></i><span>PLAYER</span></div>
+  </div>
+  <div class="tb-right">
+    <button class="tb-avatar" id="tb-avatar" onclick="toggleAvatarMenu()">U</button>
+  </div>
+</div>
+
+<div class="avatar-menu" id="avatar-menu">
+  <div id="avatar-uname">@user</div>
+  <button onclick="location.href='index.html'"><i class="fa-solid fa-house"></i>Beranda Publik</button>
+  <button class="danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+  <button class="nav-btn" data-tab="roster" onclick="switchTab('roster')"><i class="fa-solid fa-users"></i><span>Roster</span></button>
+  <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')"><i class="fa-solid fa-calendar"></i><span>Schedule</span></button>
+  <button class="nav-btn" data-tab="news" onclick="switchTab('news')"><i class="fa-solid fa-newspaper"></i><span>News</span></button>
+  <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><i class="fa-solid fa-gear"></i><span>Settings</span></button>
+</nav>
+
+<div class="shell">
+  <div class="tab-page active" id="page-home">
+    <div class="home-hero">
+      <div>
+        <div class="hh-k">Player Dashboard</div>
+        <div class="hh-t">Welcome, <b id="hh-user">player</b></div>
+      </div>
+      <div class="hh-stats">
+        <div class="hh-s"><span>72%</span><i>Win rate</i></div>
+        <div class="hh-s"><span>18</span><i>Matches</i></div>
+        <div class="hh-s"><span>5</span><i>Active roster</i></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-bullhorn"></i></div><div class="card-title">Announcement</div></div>
+      <p style="color:var(--dim);font-size:.9rem;line-height:1.7">
+        Latihan rutin setiap <strong style="color:var(--fire2)">Selasa &amp; Kamis 20.00 WIB</strong>.
+      </p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-clock-rotate-left"></i></div><div class="card-title">Recent Matches</div></div>
+      <table class="dash-table">
+        <thead><tr><th>Tanggal</th><th>Lawan</th><th>Hasil</th></tr></thead>
+        <tbody id="dash-recent"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-page" id="page-roster">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-users"></i></div><div class="card-title">Roster (Read Only)</div></div>
+      <div style="overflow-x:auto">
+        <table class="dash-table">
+          <thead><tr><th>Player</th><th>Role</th><th>Status</th><th>KDA</th><th>WR</th></tr></thead>
+          <tbody id="dash-roster-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-page" id="page-schedule">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-calendar"></i></div><div class="card-title">Schedule</div></div>
+      <div style="overflow-x:auto">
+        <table class="dash-table">
+          <thead><tr><th>Tanggal</th><th>Lawan</th><th>Turnamen</th><th>Status</th></tr></thead>
+          <tbody id="dash-schedule-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-page" id="page-news">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-newspaper"></i></div><div class="card-title">News</div></div>
+      <div id="dash-news-list" style="display:flex;flex-direction:column;gap:12px"></div>
+    </div>
+  </div>
+
+  <div class="tab-page" id="page-settings">
+    <div class="card">
+      <div class="card-head"><div class="card-ic"><i class="fa-solid fa-gear"></i></div><div class="card-title">Account Settings</div></div>
+      <table class="dash-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Username</td><td id="set-username">—</td></tr>
+          <tr><td>Role</td><td id="set-role">—</td></tr>
+          <tr><td>Email</td><td id="set-email">—</td></tr>
+          <tr><td>Email Verified</td><td id="set-verified">—</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn3d ghost" id="btn-manager" onclick="location.href='manager.html'"><i class="fa-solid fa-crown"></i> Manager Panel</button>
+        <button class="btn3d danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GUARD — hanya player/manager/owner
+   ============================================================ */
+const session = localStorage.getItem("tcr_session");
+const role    = localStorage.getItem("tcr_role") || "guest";
+if(!session || role === "guest"){ location.href = "login.html"; }
+
+/* ============================================================
+   AMBIL DATA USER DARI tcr_users_v2
+   ============================================================ */
+function loadOr(k,f){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):f; }catch(e){ return f; } }
+const users = loadOr("tcr_users_v2", {});
+const me = users[session] || {};
+
+const email    = me.email || "—";
+const verified = me.emailVerified ? "Yes" : "No";
+
+/* Topbar & identitas */
+document.getElementById("tb-avatar").textContent = (session||"U").charAt(0).toUpperCase();
+document.getElementById("avatar-uname").textContent = "@" + (session||"user").toLowerCase();
+document.getElementById("hh-user").textContent = (session||"player").toLowerCase();
+
+/* Badge role */
+const rolePill = document.getElementById("role-pill");
+if(role === "owner") rolePill.innerHTML = `<i class="fa-solid fa-crown"></i><span>OWNER</span>`;
+else if(role === "manager") rolePill.innerHTML = `<i class="fa-solid fa-user-shield"></i><span>MANAGER</span>`;
+else rolePill.innerHTML = `<i class="fa-solid fa-user"></i><span>PLAYER</span>`;
+
+/* Settings fields */
+document.getElementById("set-username").textContent = session || "—";
+document.getElementById("set-role").textContent = (role || "player").toLowerCase();
+document.getElementById("set-email").textContent = email;
+document.getElementById("set-verified").textContent = verified;
+
+/* Sembunyikan tombol Manager Panel jika bukan manager/owner */
+if(role !== "manager" && role !== "owner"){
+  document.getElementById("btn-manager").style.display = "none";
+}
+
+/* ============================================================
+   DATA ROSTER, MATCH, NEWS
+   ============================================================ */
+const roster = loadOr("tcr_roster", [
+  { name:"ReaperAce", role:"Duelist / IGL", status:"captain", kda:4.2, wr:74 },
+  { name:"CrimsonRyu", role:"Support", status:"active", kda:3.8, wr:71 },
+  { name:"ShadowFang", role:"Controller", status:"active", kda:3.5, wr:69 },
+  { name:"BladeZero", role:"Initiator", status:"active", kda:3.9, wr:72 },
+  { name:"Phantom", role:"Sentinel / Analyst", status:"active", kda:3.1, wr:68 }
+]);
+const matches = loadOr("tcr_schedule", [
+  { date:"2026-10-24", opp:"Iron Vanguard", tour:"CoreRunner Semi-Pro League", status:"upcoming" },
+  { date:"2026-10-18", opp:"Nightfall", tour:"Semi-Pro League", status:"win" },
+  { date:"2026-10-11", opp:"Solar Clan", tour:"Semi-Pro League", status:"lose" }
+]);
+const news = loadOr("tcr_news", [
+  { cat:"Rekrutmen", title:"Phantom Resmi Bergabung", body:"TCR ESPORT menyambut Phantom sebagai Sentinel." }
+]);
+
+document.getElementById("dash-roster-body").innerHTML = roster.map(p=>`
+  <tr><td><strong>${p.name}</strong></td><td>${p.role}</td>
+  <td><span class="pill ${p.status||"active"}">${p.status||"active"}</span></td>
+  <td>${p.kda||"-"}</td><td>${p.wr||"-"}%</td></tr>
+`).join("");
+
+document.getElementById("dash-recent").innerHTML = matches.slice(0,4).map(m=>`
+  <tr><td>${m.date}</td><td>${m.opp}</td>
+  <td><span class="pill ${m.status}">${m.status==="upcoming"?"Upcoming":m.status==="win"?"Win":"Lose"}</span></td></tr>
+`).join("");
+
+document.getElementById("dash-schedule-body").innerHTML = matches.map(m=>`
+  <tr><td>${m.date}</td><td>${m.opp}</td><td>${m.tour}</td>
+  <td><span class="pill ${m.status}">${m.status==="upcoming"?"Upcoming":m.status==="win"?"Win":"Lose"}</span></td></tr>
+`).join("");
+
+document.getElementById("dash-news-list").innerHTML = news.map(n=>`
+  <div style="padding:16px;background:var(--ink);border:1px solid var(--ln);border-left:3px solid var(--fire);border-radius:6px">
+    <div style="font:700 10px var(--head);letter-spacing:1.5px;text-transform:uppercase;color:var(--ice);margin-bottom:6px">${n.cat||"Umum"}</div>
+    <div style="font:700 15px var(--head);color:var(--fire2);margin-bottom:6px">${n.title}</div>
+    <p style="color:var(--dim);font-size:.9rem">${n.body}</p>
+  </div>
+`).join("");
+
+/* ============================================================
+   TABS & MENU
+   ============================================================ */
+function switchTab(name){
+  document.querySelectorAll(".tab-page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-"+name).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function toggleAvatarMenu(){ document.getElementById("avatar-menu").classList.toggle("active"); }
+document.addEventListener("click",(e)=>{
+  const m=document.getElementById("avatar-menu"), a=document.getElementById("tb-avatar");
+  if(m.classList.contains("active") && !m.contains(e.target) && !a.contains(e.target)) m.classList.remove("active");
+});
+function logout(){
+  ["tcr_session","tcr_role","tcr_login_type","tcr_google_email","tcr_google_picture","tcr_google_sub"].forEach(k=>localStorage.removeItem(k));
+  location.href = "index.html";
+}
+</script>
+</body>
+</html>

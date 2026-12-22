@@ -260,9 +260,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 </div>
 
 <script>
-/* TIDAK ADA SEED OWNER DI SINI.
-   Owner login lewat kredensial yang tertanam di login.html.
-   User biasa harus Sign Up dulu. */
+/* SEED OWNER DEFAULT */
+(function seedOwner(){
+  let users = {};
+  try { users = JSON.parse(localStorage.getItem("tcr_users_v2") || "{}"); } catch(e){}
+  if(!users["owner"]){
+    users["owner"] = { password:"owner123", role:"owner", banned:false, createdAt: Date.now() };
+    localStorage.setItem("tcr_users_v2", JSON.stringify(users));
+  }
+})();
 
 const DEFAULT_DATA = {
   roster:[
@@ -399,7 +405,7 @@ function buildSplashShards(){
   },4200);
 }
 
-/* NAVBAR DINAMIS BY ROLE — default Guest = tombol Login */
+/* NAVBAR DINAMIS BY ROLE */
 function renderNavByRole(){
   const slot=document.getElementById("nav-auth");
   if(!slot)return;
